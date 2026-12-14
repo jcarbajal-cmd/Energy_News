@@ -1,0 +1,86 @@
+name: Collect headlines & publish site
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"      # every 30 minutes (GitHub may start runs a few minutes late)
+  workflow_dispatch:            # "Run workflow" button in the Actions tab
+  push:
+    branches: [main]
+    paths: ["config/**", "scripts/**", "site/**", ".github/workflows/**", "requirements.txt"]
+
+permissions:
+  contents: write    # save headlines to the `data` branch
+  pages: write       # publish the website
+  id-token: write
+  actions: write     # keep the schedule from being auto-disabled
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Restore stored headlines from the data branch
+        run: |
+          mkdir -p data
+          if git fetch --depth=1 origin data 2>/dev/null; then
+            git show FETCH_HEAD:headlines.json > data/headlines.json
+            git show FETCH_HEAD:sources_status.json > data/sources_status.json || rm -f data/sources_status.json
+            echo "Restored $(python -c "import json;print(len(json.load(open('data/headlines.json'))['items']))") headlines"
+          else
+            echo "No data branch yet — first run starts fresh."
+          fi
+
+      - name: Collect and tag headlines
+        run: python scripts/fetch.py
+
+      - name: Save headlines (data branch is a single commit, so the repo never grows)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tmp=$(mktemp -d)
+          cp data/headlines.json data/sources_status.json "$tmp"/
+          cd "$tmp"
+          git init -q -b data
+          git add -A
+          git -c user.name="news-signal-bot" -c user.email="news-signal-bot@users.noreply.github.com" \
+              commit -qm "Headlines $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
+
+      - name: Build site
+        run: |
+          mkdir -p _site
+          cp -r site/. _site/
+          cp data/headlines.json data/sources_status.json _site/
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+      # GitHub pauses scheduled workflows in repos with no activity for 60 days.
+      # Re-enabling the workflow through the API keeps the schedule running.
+      - name: Keep schedule alive
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/collect.yml/enable" || true
