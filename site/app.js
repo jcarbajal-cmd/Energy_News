@@ -152,10 +152,10 @@
 
   function card(it) {
     const tags = [];
-    for (const s of it.subsectors) { const sec = s.split("/")[0]; tags.push(`<button class="tag" style="--c:var(--${sec})" data-f="sec" data-v="${esc(s)}">${esc(NAMES[s] || s)}</button>`); }
+    for (const s of it.subsectors) { const sec = s.split("/")[0]; tags.push(`<button class="tag" style="--c:var(--${sec}, var(--other))" data-f="sec" data-v="${esc(s)}">${esc(NAMES[s] || s)}</button>`); }
     const subs = it.subtopics.filter(s => !s.startsWith("other/") || it.topics.includes("other"));
-    if (subs.length) for (const s of subs) { const top = s.split("/")[0]; tags.push(`<button class="tag" style="--c:var(--${top})" data-f="top" data-v="${esc(s)}">${esc(NAMES[s] || s)}</button>`); }
-    else for (const t of it.topics) tags.push(`<button class="tag" style="--c:var(--${t})" data-f="top" data-v="${esc(t)}">${esc(NAMES[t] || t)}</button>`);
+    if (subs.length) for (const s of subs) { const top = s.split("/")[0]; tags.push(`<button class="tag" style="--c:var(--${top}, var(--other))" data-f="top" data-v="${esc(s)}">${esc(NAMES[s] || s)}</button>`); }
+    else for (const t of it.topics) tags.push(`<button class="tag" style="--c:var(--${t}, var(--other))" data-f="top" data-v="${esc(t)}">${esc(NAMES[t] || t)}</button>`);
     for (const t of it.tickers || []) tags.push(`<button class="tag tk" data-f="q" data-v="${esc(t)}">${esc(t)}</button>`);
     const grp = it.group === "Press Release Wire" ? "PR" : it.group === "Company IR" ? "IR" : "";
     return `<article class="card">
@@ -190,8 +190,8 @@
     const cs = countBy(forSec, it => [...it.sectors, ...it.subsectors]);
     const ct = countBy(forTop, it => [...it.topics, ...it.subtopics]);
     const cp = countBy(forSrc, it => [it.publisher]);
-    $("#fSectors").innerHTML = DATA.taxonomy.sectors.map(s => group("sec", s.id, s.name, cs, s.subsectors, `var(--${s.id})`)).join("");
-    $("#fTopics").innerHTML = DATA.taxonomy.topics.map(t => group("top", t.id, t.name, ct, t.subtopics, `var(--${t.id})`)).join("");
+    $("#fSectors").innerHTML = DATA.taxonomy.sectors.map(s => group("sec", s.id, s.name, cs, s.subsectors, `var(--${s.id}, var(--other))`)).join("");
+    $("#fTopics").innerHTML = DATA.taxonomy.topics.map(t => group("top", t.id, t.name, ct, t.subtopics, `var(--${t.id}, var(--other))`)).join("");
     const groups = {};
     for (const s of DATA.sources) (groups[s.group] ||= new Set()).add(s.name);
     $("#fSources").innerHTML = Object.entries(groups).map(([g, names]) => {
