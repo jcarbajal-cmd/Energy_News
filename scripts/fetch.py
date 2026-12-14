@@ -282,28 +282,69 @@ def fetch_feed(src: dict, settings: dict):
     return out
 
 
+DATE_TEXT_RE = re.compile(
+    r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},\s+\d{4}"
+    r"(?:\s+(?:at\s+)?\d{1,2}:\d{2}\s*[AaPp]\.?[Mm]\.?)?(?:\s+[A-Z]{2,4}\b)?")
+
+
+def _parse_date(text: str, tz_name: str | None):
+    try:
+        d = dateparser.parse(text, fuzzy=True)
+    except Exception:
+        return None
+    if d is None:
+        return None
+    if d.tzinfo is None:
+        if tz_name:
+            from zoneinfo import ZoneInfo
+            d = d.replace(tzinfo=ZoneInfo(tz_name))
+        else:
+            d = d.replace(tzinfo=dt.timezone.utc)
+    return d.astimezone(dt.timezone.utc)
+
+
 def fetch_html(src: dict, settings: dict):
+    """Read a plain news-list page with CSS selectors (for sites without RSS).
+
+    item_selector   one element per release (required)
+    title_selector  element inside the item whose text is the headline (default "a")
+    link_selector   element inside the item whose href is the link (default "a")
+    date_selector   optional element holding the date (text or datetime attribute)
+    date_from_text  true = find a date like "December 10, 2026 7:55 PM" near the item
+    timezone        time zone of dates on the page, e.g. America/New_York
+    """
     raw = http_get(src["url"], settings.get("request_timeout", 25))
     soup = BeautifulSoup(raw, "html.parser")
-    out = []
+    tz = src.get("timezone")
+    out, seen = [], set()
     for node in soup.select(src["item_selector"]):
-        t = node.select_one(src.get("title_selector", "a"))
-        a = node.select_one(src.get("link_selector", "a"))
+        t = node.select_one(src.get("title_selector", "a")) or (node if node.name == "a" else None)
+        a = node.select_one(src.get("link_selector", "a")) or (node if node.name == "a" else None)
         if not t or not a or not a.get("href"):
             continue
+        url = urllib.parse.urljoin(src["url"], a["href"])
+        title = clean_text(t.get_text(" "))
+        if not title or url in seen:
+            continue
+        seen.add(url)
         d = None
         if src.get("date_selector"):
             dn = node.select_one(src["date_selector"])
             if dn:
-                try:
-                    d = dateparser.parse(dn.get("datetime") or dn.get_text(" ", strip=True))
-                    d = d if d.tzinfo else d.replace(tzinfo=dt.timezone.utc)
-                except Exception:
-                    d = None
-        out.append({"title": clean_text(t.get_text(" ")), "url": urllib.parse.urljoin(src["url"], a["href"]),
-                    "summary": "", "published": d, "publisher": src["name"]})
+                d = _parse_date(dn.get("datetime") or dn.get_text(" ", strip=True), tz)
+        if d is None and src.get("date_from_text"):
+            scope = node
+            for _ in range(4):  # look in the item, then up to 3 parent levels
+                m = DATE_TEXT_RE.search(scope.get_text(" ", strip=True))
+                if m:
+                    d = _parse_date(m.group(0), tz)
+                    break
+                if scope.parent is None:
+                    break
+                scope = scope.parent
+        out.append({"title": title, "url": url, "summary": "", "published": d, "publisher": src["name"]})
     if not out:
-        raise ValueError("no items matched item_selector")
+        raise ValueError("no items matched item_selector (page layout may have changed)")
     return out
 
 
