@@ -2,7 +2,7 @@
   --bg:#f6f5f1; --surface:#ffffff; --surface-2:#efede7; --ink:#15191e; --ink-2:#4a525c; --muted:#7a828c;
   --line:#e2dfd7; --accent:#d4561c; --accent-ink:#fff; --focus:#1f6feb;
   --oil_gas:#b8630b; --power:#1f6feb; --mining:#7a4fd0; --transition:#1a8a5a; --investors:#a1186b;
-  --ma:#c2410c; --capital_markets:#0f766e; --earnings:#4338ca; --bankruptcy:#b91c1c; --other:#6b7280;
+  --ma:#c2410c; --capital_markets:#0f766e; --earnings:#4338ca; --bankruptcy:#b91c1c; --commentary:#8a6d00; --other:#6b7280;
   --radius:10px; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.04);
   font-synthesis:none;
 }
@@ -11,7 +11,7 @@
     --bg:#0f1720; --surface:#16202b; --surface-2:#1d2935; --ink:#e8ecf0; --ink-2:#aab4bf; --muted:#7d8894;
     --line:#26323f; --accent:#f07a3e; --accent-ink:#111;
     --oil_gas:#f0a04b; --power:#6ea8ff; --mining:#b294f5; --transition:#4cc38a; --investors:#f47fc4;
-    --ma:#fb8a5c; --capital_markets:#3cc7b8; --earnings:#9aa5ff; --bankruptcy:#f87171; --other:#9aa3ad;
+    --ma:#fb8a5c; --capital_markets:#3cc7b8; --earnings:#9aa5ff; --bankruptcy:#f87171; --commentary:#e3b341; --other:#9aa3ad;
     --shadow:none;
   }
 }
