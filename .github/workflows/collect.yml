@@ -68,6 +68,7 @@ jobs:
           mkdir -p _site
           cp -r site/. _site/
           cp data/headlines.json data/sources_status.json _site/
+          sed -i "s/style.css\"/style.css?v=${GITHUB_SHA::8}\"/; s/app.js\"/app.js?v=${GITHUB_SHA::8}\"/" _site/index.html
           touch _site/.nojekyll
 
       - uses: actions/configure-pages@v5
