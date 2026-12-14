@@ -14,6 +14,7 @@ import datetime as dt
 import hashlib
 import html as htmllib
 import json
+import os
 import re
 import sys
 import time
@@ -253,14 +254,19 @@ PUBLISHER_ALIASES = {
     "Reuters.com": "Reuters", "PRNewswire": "PR Newswire", "PR Newswire UK": "PR Newswire",
     "Business Wire": "Business Wire", "GlobeNewswire": "GlobeNewswire", "Globe Newswire": "GlobeNewswire",
     "Yahoo Finance": "Yahoo Finance", "Yahoo": "Yahoo Finance",
+    "CNBC.com": "CNBC", "Forbes.com": "Forbes", "Barron's Online": "Barron's", "Barrons": "Barron's",
+    "The Economist": "The Economist", "Economist": "The Economist",
+    "The Motley Fool": "Motley Fool", "Motley Fool": "Motley Fool", "Fool.com": "Motley Fool",
 }
 
 
 def google_news_url(src: dict, settings: dict) -> str:
     g = settings.get("google_news", {})
     q = src["query"]
-    if g.get("window"):
-        q += f" when:{g['window']}"
+    # GN_WINDOW (e.g. "30d") is set by the "backfill" option of a manual run
+    window = (os.environ.get("GN_WINDOW") or "").strip() or g.get("window")
+    if window:
+        q += f" when:{window}"
     params = {"q": q, "hl": g.get("hl", "en-US"), "gl": g.get("gl", "US"), "ceid": g.get("ceid", "US:en")}
     return "https://news.google.com/rss/search?" + urllib.parse.urlencode(params)
 
