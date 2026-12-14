@@ -192,11 +192,12 @@
     const cp = countBy(forSrc, it => [it.publisher]);
     $("#fSectors").innerHTML = DATA.taxonomy.sectors.map(s => group("sec", s.id, s.name, cs, s.subsectors, `var(--${s.id}, var(--other))`)).join("");
     $("#fTopics").innerHTML = DATA.taxonomy.topics.map(t => group("top", t.id, t.name, ct, t.subtopics, `var(--${t.id}, var(--other))`)).join("");
-    const groups = {};
-    for (const s of DATA.sources) (groups[s.group] ||= new Set()).add(s.name);
+    const groups = {}, known = new Set();
+    for (const s of DATA.sources) { if (s.name === "Google News") continue; (groups[s.group] ||= new Set()).add(s.name); known.add(s.name); }
+    for (const it of ITEMS) if (!known.has(it.publisher)) (groups["Other publishers (via Google News)"] ||= new Set()).add(it.publisher);
     $("#fSources").innerHTML = Object.entries(groups).map(([g, names]) => {
       const kids = [...names].sort().map(n => ({ id: n, name: n }));
-      return `<details open><summary><span class="caret">▶</span><span class="muted small">${esc(g)}</span></summary><div class="kids">${kids.map(k => box("src", k.id, k.name, cp.get(k.id) || 0)).join("")}</div></details>`;
+      return `<details${g.startsWith("Other publishers") && !kids.some(k => state.src.has(k.id)) ? "" : " open"}><summary><span class="caret">▶</span><span class="muted small">${esc(g)} (${kids.length})</span></summary><div class="kids">${kids.map(k => box("src", k.id, k.name, cp.get(k.id) || 0)).join("")}</div></details>`;
     }).join("");
   }
   function group(f, id, name, counts, kids, color) {
