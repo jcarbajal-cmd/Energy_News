@@ -286,6 +286,46 @@ sources:
     query: 'site:accessnewswire.com (oil OR gas OR energy OR power OR utility OR solar OR nuclear OR mining OR gold OR lithium OR uranium)'
     require_match: true
 
+  # Business Wire energy newsroom: every release Business Wire tags "Energy", even when the
+  # headline has no energy words (e.g. "EIG to Be Acquired by HRTG").
+  - id: bw_energy_newsroom
+    name: Business Wire
+    group: Press Release Wire
+    type: html
+    url: https://www.businesswire.com/newsroom/industry/energy
+    item_selector: "a[href*='/news/home/']"
+    title_selector: "h2, h3"
+    link_selector: "a"
+    date_from_text: true
+    timezone: America/New_York
+    require_match: false
+    default_sector: transition/general
+
+  # Energy investors (PE, infrastructure, credit funds) across the press-release wires
+  - id: investors_wires_gn
+    name: Business Wire
+    group: Press Release Wire
+    type: google_news
+    query: '(site:businesswire.com OR site:prnewswire.com OR site:globenewswire.com) ("EIG" OR "Quantum Capital" OR EnCap OR "NGP" OR "Kayne Anderson" OR Riverstone OR ArcLight OR "Energy Capital Partners" OR Carnelian OR "Pearl Energy" OR "Lime Rock" OR "First Reserve" OR Stonepeak OR "Global Infrastructure Partners")'
+    require_match: true
+    publisher_from_feed: true
+
+  - id: investors_themes_gn
+    name: Business Wire
+    group: Press Release Wire
+    type: google_news
+    query: '(site:businesswire.com OR site:prnewswire.com OR site:globenewswire.com) ("energy private equity" OR "infrastructure fund" OR "energy transition fund" OR "energy-focused" OR "portfolio company" energy OR "final close" energy)'
+    require_match: true
+    publisher_from_feed: true
+
+  - id: investors_news_gn
+    name: Reuters
+    group: News Outlet
+    type: google_news
+    query: '(site:reuters.com OR site:bloomberg.com OR site:wsj.com OR site:ft.com) ("private equity" OR "infrastructure fund" OR "hedge fund" OR "activist") (energy OR oil OR gas OR power OR utility OR mining OR LNG OR pipeline)'
+    require_match: true
+    publisher_from_feed: true
+
   # Business Wire's own RSS links are per-account; Google News pinned to businesswire.com
   # gives the same releases. If you create official Business Wire feeds, add them as type: rss.
     enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
@@ -436,6 +476,7 @@ sources:
     type: rss
     url: https://feeds.finance.yahoo.com/rss/2.0/headline?s=XOM,CVX,COP,OXY,EOG,DVN,FANG,EQT,EXE,CTRA&region=US&lang=en-US
     require_match: true
+    enabled: false    # Yahoo rate-limits GitHub servers (429); covered by yahoo_energy_gn
 
   - id: yahoo_midstream_ofs
     name: Yahoo Finance
@@ -443,6 +484,7 @@ sources:
     type: rss
     url: https://feeds.finance.yahoo.com/rss/2.0/headline?s=KMI,WMB,ET,EPD,OKE,LNG,SLB,HAL,BKR,MPC,VLO,PSX&region=US&lang=en-US
     require_match: true
+    enabled: false    # Yahoo rate-limits GitHub servers (429); covered by yahoo_energy_gn
 
   - id: yahoo_power
     name: Yahoo Finance
@@ -450,6 +492,7 @@ sources:
     type: rss
     url: https://feeds.finance.yahoo.com/rss/2.0/headline?s=NEE,DUK,SO,D,AEP,EXC,VST,CEG,NRG,TLN,FSLR,GEV&region=US&lang=en-US
     require_match: true
+    enabled: false    # Yahoo rate-limits GitHub servers (429); covered by yahoo_energy_gn
 
   - id: yahoo_mining
     name: Yahoo Finance
@@ -457,6 +500,7 @@ sources:
     type: rss
     url: https://feeds.finance.yahoo.com/rss/2.0/headline?s=NEM,GOLD,FCX,SCCO,AEM,MP,ALB,CCJ,UEC,TECK,RIO,BHP&region=US&lang=en-US
     require_match: true
+    enabled: false    # Yahoo rate-limits GitHub servers (429); covered by yahoo_energy_gn
 
   - id: yahoo_energy_gn
     name: Yahoo Finance

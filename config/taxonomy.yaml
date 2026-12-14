@@ -120,6 +120,19 @@ sectors:
         keywords: [energy]
         exclude: [energy drink*, energy bar*, energy level*, high energy, low energy, positive energy]
 
+  - id: investors
+    name: Energy Investors & Funds
+    subsectors:
+      - id: private_equity
+        name: Energy PE & Infrastructure Funds
+        keywords: [energy private equity, energy-focused private equity, private equity-backed, energy investment firm, energy investor, institutional investor in the global energy, energy and infrastructure investor, energy and infrastructure sectors, infrastructure fund*, infrastructure investor*, infrastructure investment firm, energy transition fund*, energy transition investor*, climate infrastructure fund*, energy fund, energy-focused fund, fund close, final close, hard cap, capital commitments, portfolio company]
+      - id: credit_hedge
+        name: Energy Credit, Hedge & Activist Funds
+        keywords: [energy hedge fund, commodity hedge fund, energy credit fund, energy lender, reserve-based lending, reserve based lending, rbl facility, private credit, direct lending, activist investor, activist stake, activist fund]
+      - id: traders
+        name: Commodity Traders
+        keywords: [commodity trader*, commodity trading house, oil trader*, energy trader*, trading house]
+
 # Topics: a headline gets every topic whose sub-topic keywords match.
 # Headlines with no topic match get "Other".
 topics:
@@ -144,6 +157,9 @@ topics:
       - id: debt
         name: Debt Raise
         keywords: [senior notes, notes offering, notes due, senior secured, unsecured notes, bond*, debenture*, convertible notes, convertible senior, exchangeable notes, credit facility, credit agreement, revolving credit, revolver, term loan, loan facility, project financing, project finance, debt financing, refinanc*, green bond*, sustainability-linked, tender offer for notes, redemption of notes, notes redemption, pricing of, prices offering, upsized, commercial paper, debt offering, financing package, loan guarantee]
+      - id: fundraise
+        name: Fund Raise (PE / Infra Funds)
+        keywords: [final close, first close, closes fund, fund close, oversubscribed, hard cap, fundraise, fundraising, billion fund, million fund, continuation fund, capital commitments, closes its fund]
       - id: capital_return
         name: Dividends & Buybacks
         keywords: [dividend*, quarterly distribution, cash distribution, distribution declared, declares distribution, share repurchase*, buyback*, buy-back, repurchase program, special dividend, variable dividend]
