@@ -3,6 +3,7 @@
 #   "refiner*"  -> a trailing * matches any word ending (refiner, refinery, refineries)
 #   multi-word phrases are fine ("offshore wind")
 #   exclude: phrases that cancel a match for that sub-sector (e.g. "data mining")
+#   're:...'  -> advanced: a regular expression (used for patterns like "Buys 12,345 Shares")
 # A headline can carry several sectors, sub-sectors, topics and sub-topics.
 # Edit freely — every run re-tags all stored headlines with the current rules.
 
@@ -190,6 +191,21 @@ topics:
       - id: emergence
         name: Emergence & Court Sales
         keywords: [emerges from bankruptcy, emerged from chapter 11, emergence from chapter 11, plan of reorganization, reorganization plan, plan confirmation, confirms plan, confirmed plan, section 363, 363 sale, stalking horse, bankruptcy court, court-approved sale, bankruptcy auction, case summary]
+  - id: commentary
+    name: Market Commentary
+    # When a headline matches this topic, M&A and Capital Markets tags are removed
+    # (e.g. "3 Energy Stocks to Buy" is not an acquisition; "Fund Buys Shares of XOM" is not M&A).
+    overrides: [ma, capital_markets]
+    subtopics:
+      - id: stock_picks
+        name: Stock Picks & Opinion
+        keywords: [stocks to buy, stock to buy, to buy and hold, buy and hold, time to buy, buy now, should you buy, should you sell, is it a buy, buy or sell, buy the dip, worth buying, best places to buy, best stocks, top stocks, top picks, stocks to watch, stock to watch, stocks for, millionaire-maker, forever, no-brainer, undervalued, overvalued, cheap stock*, high-yield energy stocks, high-yield dividend stocks, dividend stocks, reasons to, here's why, here is why, what to know, what investors need to know, should investors, smart money, motley fool, my top, i'm buying, im buying, could soar, could double, set to soar, sleep well]
+      - id: price_moves
+        name: Price Moves & Ratings
+        keywords: [shares up, shares down, shares gap up, shares gap down, stock price up, stock price down, stock is up, stock is down, trading up, trading down, stock rises, stock falls, stock jumps, stock sinks, stock soars, stock plunges, hits new 52-week, 52-week high, 52-week low, price target, analyst rating, rating reiterated, upgraded to, downgraded to, upgrades, downgrades, initiates coverage, coverage initiated, outperform rating, buy rating, sell rating, hold rating, overweight rating, price of gold today, price of silver today, gold price today, oil price today, prices today, today's price, stock forecast, price prediction, technical analysis, unusual options activity, short interest]
+      - id: holdings
+        name: Fund Holdings Filings
+        keywords: [new stake in, new position in, acquires new stake, acquires new position, raises stake, raises position, boosts stake, boosts position, lifts stake, lifts position, increases stake in, grows stake, lowers stake, lowers position, trims stake, trims position, cuts stake, reduces stake, sells shares of, buys shares of, purchases shares of, acquires shares of, shares sold by, shares bought by, shares purchased by, holdings in, holdings lifted, holdings trimmed, position in, 're:(?:buys|sells|acquires|purchases|purchased|sold|bought|dumps|offloads)\s+[\d,.]+[km]?\s+shares']
   - id: other
     name: Other
     subtopics:
