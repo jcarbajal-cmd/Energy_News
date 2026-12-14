@@ -548,6 +548,7 @@ sources:
     type: rss
     url: https://hnrss.org/newest?points=50
     require_match: true
+    enabled: false    # hnrss.org (third-party) times out from GitHub servers; hn_frontpage covers popular stories
 
   # ───────────── Company investor relations (examples — enable or copy) ─────────────
   # Most IR sites (Q4, Notified, GCS) publish an RSS feed — look for an "RSS" or
