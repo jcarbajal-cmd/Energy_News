@@ -53,6 +53,7 @@ sources:
     url: https://www.globenewswire.com/RssFeed/industry/1-Energy/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Energy
     require_match: false
     default_sector: transition/general
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
 
   - id: gnw_integrated_og
     name: GlobeNewswire
@@ -61,6 +62,7 @@ sources:
     url: https://www.globenewswire.com/RssFeed/industry/537-Integrated%20Oil%20%26%20Gas/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Integrated%20Oil%20and%20Gas
     require_match: false
     default_sector: oil_gas/upstream
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
 
   - id: gnw_ep
     name: GlobeNewswire
@@ -69,6 +71,7 @@ sources:
     url: https://www.globenewswire.com/RssFeed/industry/533-Exploration%20%26%20Production/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Exploration%20and%20Production
     require_match: false
     default_sector: oil_gas/upstream
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
 
   - id: gnw_ofs
     name: GlobeNewswire
@@ -77,6 +80,7 @@ sources:
     url: https://www.globenewswire.com/RssFeed/industry/573-Oil%20Equipment%20%26%20Services/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Oil%20Equipment%20and%20Services
     require_match: false
     default_sector: oil_gas/ofs
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
 
   - id: gnw_pipelines
     name: GlobeNewswire
@@ -85,6 +89,7 @@ sources:
     url: https://www.globenewswire.com/RssFeed/industry/577-Pipelines/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Pipelines
     require_match: false
     default_sector: oil_gas/midstream
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
 
   - id: gnw_alt_fuels
     name: GlobeNewswire
@@ -93,6 +98,7 @@ sources:
     url: https://www.globenewswire.com/RssFeed/industry/587-Alternative%20Fuels/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Alternative%20Fuels
     require_match: false
     default_sector: transition/biofuels
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
 
   - id: gnw_renewable_equip
     name: GlobeNewswire
@@ -101,6 +107,7 @@ sources:
     url: https://www.globenewswire.com/RssFeed/industry/583-Renewable%20Energy%20Equipment/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Renewable%20Energy%20Equipment
     require_match: false
     default_sector: power/renewables
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
 
   - id: gnw_general_mining
     name: GlobeNewswire
@@ -109,6 +116,7 @@ sources:
     url: https://www.globenewswire.com/RssFeed/industry/1775-General%20Mining/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20General%20Mining
     require_match: false
     default_sector: mining/mining_general
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
 
   - id: gnw_gold
     name: GlobeNewswire
@@ -117,6 +125,7 @@ sources:
     url: https://www.globenewswire.com/RssFeed/industry/1777-Gold%20Mining/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Gold%20Mining
     require_match: false
     default_sector: mining/precious
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
 
   - id: gnw_precious
     name: GlobeNewswire
@@ -125,6 +134,7 @@ sources:
     url: https://www.globenewswire.com/RssFeed/industry/1779-Platinum%20%26%20Precious%20Metals/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Platinum%20and%20Precious%20Metals
     require_match: false
     default_sector: mining/precious
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
 
   - id: gnw_nonferrous
     name: GlobeNewswire
@@ -133,6 +143,7 @@ sources:
     url: https://www.globenewswire.com/RssFeed/industry/1755-Nonferrous%20Metals/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Nonferrous%20Metals
     require_match: false
     default_sector: mining/base_metals
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
 
   - id: gnw_copper
     name: GlobeNewswire
@@ -141,6 +152,7 @@ sources:
     url: https://www.globenewswire.com/RssFeed/industry/55102040-Copper/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Copper
     require_match: false
     default_sector: mining/base_metals
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
 
   - id: gnw_ma
     name: GlobeNewswire
@@ -148,6 +160,7 @@ sources:
     type: rss
     url: https://www.globenewswire.com/RssFeed/subjectcode/27-Mergers%20And%20Acquisitions/feedTitle/GlobeNewswire%20-%20Mergers%20And%20Acquisitions
     require_match: true
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
 
   - id: gnw_earnings
     name: GlobeNewswire
@@ -155,6 +168,7 @@ sources:
     type: rss
     url: https://www.globenewswire.com/RssFeed/subjectcode/13-Earnings%20Releases%20And%20Operating%20Results/feedTitle/GlobeNewswire%20-%20Earnings%20Releases%20And%20Operating%20Results
     require_match: true
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
 
   - id: gnw_financing
     name: GlobeNewswire
@@ -163,8 +177,40 @@ sources:
     url: https://www.globenewswire.com/RssFeed/subjectcode/17-Financing%20Agreements/feedTitle/GlobeNewswire%20-%20Financing%20Agreements
     require_match: true
 
+  # GlobeNewswire refuses requests from GitHub's servers (HTTP 403), so its releases
+  # come through Google News searches pinned to globenewswire.com instead.
+  - id: gnw_oil_gas_gn
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:globenewswire.com (oil OR gas OR LNG OR pipeline OR refinery OR midstream OR drilling OR offshore)'
+    require_match: true
+
+  - id: gnw_power_gn
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:globenewswire.com (utility OR utilities OR solar OR wind OR nuclear OR hydro OR "power plant" OR "energy storage" OR renewable)'
+    require_match: true
+
+  - id: gnw_mining_gn
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:globenewswire.com (mining OR gold OR silver OR copper OR lithium OR uranium OR "rare earth" OR drilling results)'
+    require_match: true
+
+  - id: gnw_deals_gn
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:globenewswire.com (energy OR oil OR gas OR power OR mining) (acquisition OR merger OR offering OR notes OR financing OR results)'
+    require_match: true
+
   # Business Wire's own RSS links are per-account; Google News pinned to businesswire.com
   # gives the same releases. If you create official Business Wire feeds, add them as type: rss.
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
+
   - id: bw_oil_gas
     name: Business Wire
     group: Press Release Wire
