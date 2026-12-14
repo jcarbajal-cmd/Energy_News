@@ -2,17 +2,16 @@ name: Collect headlines & publish site
 
 on:
   schedule:
-       - cron: "7,22,37,52 * * * *"   # every 15 minutes 
-  workflow_dispatch:            # "Run workflow" button in the Actions tab
+    - cron: "7,22,37,52 * * * *"   # every 15 minutes (GitHub may start runs late)
+  workflow_dispatch:               # "Run workflow" button in the Actions tab
+    inputs:
+      backfill:
+        description: "Backfill: how far back Google News searches look on this run only (e.g. 30d). Leave blank for a normal run."
+        required: false
+        default: ""
   push:
     branches: [main]
     paths: ["config/**", "scripts/**", "site/**", ".github/workflows/**", "requirements.txt"]
-
-permissions:
-  contents: write    # save headlines to the `data` branch
-  pages: write       # publish the website
-  id-token: write
-  actions: write     # keep the schedule from being auto-disabled
 
 concurrency:
   group: collect
@@ -21,14 +20,14 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    timeout-minutes: 20
+    permissions:
+      contents: write    # save headlines to the `data` branch
+      actions: write     # keep the schedule from being auto-disabled
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -48,6 +47,8 @@ jobs:
           fi
 
       - name: Collect and tag headlines
+        env:
+          GN_WINDOW: ${{ github.event.inputs.backfill }}
         run: python scripts/fetch.py
 
       - name: Save headlines (data branch is a single commit, so the repo never grows)
@@ -71,17 +72,26 @@ jobs:
           sed -i "s/style.css\"/style.css?v=${GITHUB_SHA::8}\"/; s/app.js\"/app.js?v=${GITHUB_SHA::8}\"/" _site/index.html
           touch _site/.nojekyll
 
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
-      - id: deploy
-        uses: actions/deploy-pages@v4
 
-      # GitHub pauses scheduled workflows in repos with no activity for 60 days.
-      # Re-enabling the workflow through the API keeps the schedule running.
       - name: Keep schedule alive
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/collect.yml/enable" || true
+
+  deploy:
+    needs: collect
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - id: deploy
+        uses: actions/deploy-pages@v4
