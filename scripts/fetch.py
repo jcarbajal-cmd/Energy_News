@@ -246,6 +246,16 @@ def entry_date(e) -> dt.datetime | None:
     return None
 
 
+PUBLISHER_ALIASES = {
+    "Bloomberg.com": "Bloomberg", "Bloomberg News": "Bloomberg",
+    "The Wall Street Journal": "WSJ", "Wall Street Journal": "WSJ",
+    "The New York Times": "New York Times", "FT": "Financial Times",
+    "Reuters.com": "Reuters", "PRNewswire": "PR Newswire", "PR Newswire UK": "PR Newswire",
+    "Business Wire": "Business Wire", "GlobeNewswire": "GlobeNewswire", "Globe Newswire": "GlobeNewswire",
+    "Yahoo Finance": "Yahoo Finance", "Yahoo": "Yahoo Finance",
+}
+
+
 def google_news_url(src: dict, settings: dict) -> str:
     g = settings.get("google_news", {})
     q = src["query"]
@@ -270,6 +280,8 @@ def fetch_feed(src: dict, settings: dict):
         publisher = src["name"]
         if src["type"] == "google_news":
             st = (e.get("source") or {}).get("title") or ""
+            if st and src.get("publisher_from_feed"):
+                publisher = PUBLISHER_ALIASES.get(st, st)
             if st and title.endswith(" - " + st):
                 title = title[: -len(st) - 3].strip()
             elif " - " in title:
