@@ -89,6 +89,9 @@ def kw_regex(words, case_sensitive=False):
     parts = []
     for w in words or []:
         w = str(w).strip()
+        if w.startswith("re:"):          # advanced: a raw regular expression
+            parts.append(w[3:])
+            continue
         if not case_sensitive:
             w = w.lower()
         if not w:
@@ -118,7 +121,10 @@ class Classifier:
             for sub in sec.get("subsectors", []):
                 self.subs.append((sec["id"], sub["id"], kw_regex(sub.get("keywords")),
                                   kw_regex(sub.get("exclude"))))
+        self.overrides = {}  # topic_id -> topics it removes when it matches
         for top in taxonomy.get("topics", []):
+            if top.get("overrides"):
+                self.overrides[top["id"]] = set(top["overrides"])
             for sub in top.get("subtopics", []):
                 self.topics.append((top["id"], sub["id"], kw_regex(sub.get("keywords"))))
 
@@ -164,6 +170,10 @@ class Classifier:
                         topics.append(top)
             if topics:
                 break
+        for top, removed in self.overrides.items():
+            if top in topics:
+                topics = [t for t in topics if t not in removed]
+                subtopics = [t for t in subtopics if t.split("/")[0] not in removed]
         if not topics:
             topics = ["other"]
         return sectors, subs, topics, subtopics
