@@ -1,0 +1,33 @@
+# General settings for the collector.
+retention_days: 30        # headlines older than this are deleted on every run
+max_items: 25000          # hard cap on stored headlines (newest kept)
+summary_chars: 240        # summary text kept per headline (used for search)
+request_timeout: 25       # seconds per feed request
+workers: 8                # feeds fetched in parallel
+
+# Google News search feeds (used for Reuters, Business Wire and supplements)
+google_news:
+  window: 2d              # only look back this far on each run
+  hl: en-US
+  gl: US
+  ceid: "US:en"
+
+# Headlines matching any of these (case-insensitive) are dropped everywhere.
+# Mostly paid market-research "reports" that flood the wires.
+exclude_patterns:
+  - "researchandmarkets"
+  - "market research future"
+  - "market size"
+  - "market report"
+  - "market to reach"
+  - "market worth"
+  - "market forecast"
+  - "industry report"
+  - "\\bcagr\\b"
+  - "market analysis 20"
+  - "market outlook 20"
+  - "market trends"
+  - "global market insights"
+  - "fact\\.mr"
+  - "data bridge market"
+  - "allied market research"

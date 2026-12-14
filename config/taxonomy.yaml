@@ -1,0 +1,182 @@
+# Sector and topic rules.
+# Keywords are matched case-insensitively against headline + summary, as whole words.
+#   "refiner*"  -> a trailing * matches any word ending (refiner, refinery, refineries)
+#   multi-word phrases are fine ("offshore wind")
+#   exclude: phrases that cancel a match for that sub-sector (e.g. "data mining")
+# A headline can carry several sectors, sub-sectors, topics and sub-topics.
+# Edit freely — every run re-tags all stored headlines with the current rules.
+
+sectors:
+  - id: oil_gas
+    name: Oil & Gas
+    subsectors:
+      - id: upstream
+        name: Upstream / E&P
+        keywords: [upstream, exploration and production, "e&p", oil producer, oilfield, oil field, shale, permian, bakken, eagle ford, marcellus, haynesville, utica, montney, delaware basin, midland basin, dj basin, anadarko basin, williston basin, uinta, gulf of mexico, gulf of america, north sea, guyana, vaca muerta, drilling program, rig count, offshore drilling, deepwater, crude oil, crude production, barrels per day, "boe/d", boepd, bopd, oil and gas, oil & gas, petroleum, opec, brent, wti, oil price*, oil sands, exploration well, appraisal well, upstream asset*, acreage, mineral and royalty, royalty interest*, new wells, horizontal wells, wells drilled, oil discovery, gas discovery, hydrocarbon discovery]
+      - id: midstream
+        name: Midstream & Pipelines
+        keywords: [midstream, pipeline*, gathering and processing, gathering system, processing plant, fractionat*, ngl, natural gas liquids, storage terminal, crude terminal, export terminal, compressor station, transmission pipeline, mlp, master limited partnership]
+        exclude: [sales pipeline, drug pipeline, product pipeline, deal pipeline, talent pipeline, clinical pipeline, data pipeline, development pipeline of drugs]
+      - id: refining
+        name: Refining & Petrochemicals
+        keywords: [refiner*, crack spread*, refining margin*, petrochemical*, cracker, ethylene, propylene, polyethylene, gasoline, diesel, jet fuel, distillate*, renewable diesel, sustainable aviation fuel, saf]
+      - id: downstream
+        name: Downstream & Marketing
+        keywords: [downstream, fuel retail*, fuel station*, gas station*, service station*, convenience store*, fuel distribut*, lubricant*, fuel marketing, wholesale fuel, propane distribut*, heating oil]
+      - id: ofs
+        name: Oilfield Services & Equipment
+        keywords: [oilfield services, oil field services, oilfield equipment, drilling contractor, offshore driller, drillship*, jackup*, jack-up*, semisubmersible, frac, fracking, hydraulic fracturing, pressure pumping, well services, completion services, subsea, fleet status report, wireline, coiled tubing, proppant, oil country tubular, octg, seismic]
+      - id: natgas_lng
+        name: Natural Gas & LNG
+        keywords: [natural gas, lng, liquefied natural gas, liquefaction, regasification, fsru, henry hub, ttf, gas field, gas production, gas supply, gas export*, "bcf/d", mtpa, floating lng, flng]
+      - id: og_infrastructure
+        name: Energy Infrastructure
+        keywords: [energy infrastructure, lng terminal, oil terminal, fuel terminal, export terminal, import terminal, storage terminal, gas storage, oil storage, export facility, carbon pipeline]
+
+  - id: power
+    name: Power & Utilities
+    subsectors:
+      - id: utilities
+        name: Utilities
+        keywords: [utility, utilities, electric utility, gas utility, water utility, rate case, rate increase, rate base, ratepayer*, public service commission, public utility commission, puc, ferc, electric cooperative, distribution grid, power distribution, electric company, energy company, retail electricity]
+        exclude: [utility token, utility vehicle, sport utility, utility patent, utility software, utility player]
+      - id: ipp
+        name: IPP & Power Generation
+        keywords: [independent power producer, ipp, power producer, power generation, power plant*, power station*, generating capacity, generation capacity, megawatt*, gigawatt*, mw, gw, power purchase agreement, ppa, capacity auction, capacity market, pjm, ercot, caiso, miso, power prices, electricity prices, wholesale power, data center power, baseload]
+      - id: gas_power
+        name: Gas-fired Power
+        keywords: [gas-fired, gas fired, combined cycle, ccgt, peaker plant*, gas turbine*, natural gas power plant, gas power plant]
+      - id: solar
+        name: Solar
+        keywords: [solar, photovoltaic*, pv module*, solar panel*, solar farm*, solar project*, solar cell*, polysilicon, inverter*]
+      - id: wind
+        name: Wind
+        keywords: [wind farm*, wind power, wind energy, offshore wind, onshore wind, wind turbine*, wind project*, wind park*, windfarm*]
+      - id: hydro
+        name: Hydro
+        keywords: [hydro, hydropower, hydroelectric*, pumped storage, pumped hydro, run-of-river, dam]
+      - id: nuclear
+        name: Nuclear
+        keywords: [nuclear, reactor*, small modular reactor*, smr, smrs, advanced reactor*, fusion energy, fusion power, nrc, nuclear regulatory commission, nuclear fuel, enrichment, haleu]
+        exclude: [nuclear weapon*, nuclear warhead*, nuclear medicine, nuclear magnetic]
+      - id: storage
+        name: Energy Storage & Grid
+        keywords: [energy storage, battery storage, bess, battery energy storage, grid-scale, transmission line*, high-voltage, hvdc, interconnection, grid operator, power grid, grid upgrade*, substation*, power transformer*, grid modernization]
+      - id: renewables
+        name: Renewables (General)
+        keywords: [renewable*, clean energy, clean power, green energy, energy transition, decarboni*, net zero, net-zero, carbon-free, geothermal, biomass, waste-to-energy, renewable energy certificate*]
+
+  - id: mining
+    name: Mining & Metals
+    subsectors:
+      - id: rare_earths
+        name: Rare Earths & Critical Minerals
+        keywords: [rare earth*, ree, rees, neodymium, praseodymium, dysprosium, terbium, critical mineral*, critical metal*, gallium, germanium, antimony, tungsten, scandium, magnet supply, permanent magnet*]
+      - id: precious
+        name: Precious Metals
+        keywords: [gold, silver, platinum, palladium, rhodium, pgm, pgms, precious metal*, gold mine*, gold miner*, gold project, ounces, oz au, "g/t au", "g/t gold", bullion, streaming and royalty, royalty company]
+        exclude: [gold standard, gold medal, silver lining, gold card, gold status, silver medal, silver lake, platinum equity, gold coast]
+      - id: base_metals
+        name: Base Metals
+        keywords: [copper, nickel, zinc, lead-zinc, aluminum, aluminium, bauxite, alumina, tin, molybdenum, base metal*, smelter*, smelting, concentrate*]
+      - id: battery_metals
+        name: Battery Metals
+        keywords: [lithium, cobalt, graphite, manganese, vanadium, battery metal*, battery mineral*, spodumene, lithium brine, battery-grade]
+      - id: uranium
+        name: Uranium
+        keywords: [uranium, u3o8, yellowcake, in-situ recovery, isr mining]
+      - id: coal_steel
+        name: Coal, Iron Ore & Steel
+        keywords: [coal, thermal coal, met coal, metallurgical coal, coking coal, iron ore, steel, steelmaker*]
+        exclude: [stainless steel appliances]
+      - id: mining_general
+        name: Mining (General)
+        keywords: [mining, miner, miners, mine, mines, mineral resource*, mineral reserve*, drill results, drilling results, assay*, feasibility study, pre-feasibility, pfs, dfs, preliminary economic assessment, ni 43-101, jorc, exploration program, mining claims, mineral claims, mineral deposit, gold deposit, copper deposit, ore, tailings, open pit, open-pit, underground mine, mill]
+        exclude: [data mining, crypto mining, bitcoin mining, bitcoin miner*, cryptocurrency mining, gold mine of, text mining, process mining, mine of information, minecraft]
+
+  - id: transition
+    name: Energy Transition & Other
+    subsectors:
+      - id: hydrogen
+        name: Hydrogen & Ammonia
+        keywords: [hydrogen, green hydrogen, blue hydrogen, electroly*, fuel cell*, ammonia, low-carbon ammonia]
+      - id: ccus
+        name: Carbon Capture & Markets
+        keywords: [carbon capture, ccs, ccus, direct air capture, dac, carbon storage, sequestration, carbon credit*, carbon offset*, carbon market*, emissions trading, eu ets, 45q]
+      - id: biofuels
+        name: Biofuels & RNG
+        keywords: [biofuel*, ethanol, biodiesel, renewable natural gas, rng, biogas, biomethane, renewable fuel*, rins, rin]
+      - id: ev_batteries
+        name: EVs, Batteries & Charging
+        keywords: [electric vehicle*, ev charging, charging station*, charging network, battery cell*, battery manufactur*, gigafactory, battery pack*, solid-state batter*, sodium-ion, lithium-ion]
+      - id: energy_tech
+        name: Energy Tech & Efficiency
+        keywords: [energy efficiency, smart grid, demand response, virtual power plant, vpp, heat pump*, microgrid*, energy management, distributed energy, energy-as-a-service]
+      - id: policy
+        name: Energy Policy & Regulation
+        keywords: [department of energy, energy department, energy secretary, inflation reduction act, ira tax credit*, energy tax credit*, clean energy tax credit*, energy tariff*, oil sanction*, energy sanction*, oil embargo, emission rules, methane rule*, methane fee, permitting reform, offshore leasing, leasing program, lease sale, energy policy, energy security, cop31, cop32]
+      - id: general
+        name: General Energy
+        keywords: [energy]
+        exclude: [energy drink*, energy bar*, energy level*, high energy, low energy, positive energy]
+
+# Topics: a headline gets every topic whose sub-topic keywords match.
+# Headlines with no topic match get "Other".
+topics:
+  - id: ma
+    name: M&A
+    subtopics:
+      - id: acquisition
+        name: Acquisition / Merger
+        keywords: [acquire*, acquisition*, acquiring, merger*, merge, merges, merging, to buy, buys, takeover, take-over, tender offer, business combination, all-stock deal, all-cash deal, buyout, go-private, take private, agreed to purchase, definitive agreement to, purchase agreement, bid for, offer for, approach for, in talks to buy, combine with]
+      - id: divestiture
+        name: Divestiture / Asset Sale
+        keywords: [divest*, sale of, sells, sell its, selling its, to sell, asset sale, spin-off, spinoff, spin off, carve-out, carve out, farm-out, farmout, farm-in, farmin, disposal, offload*, monetiz*]
+      - id: jv_stake
+        name: JV / Stake
+        keywords: [joint venture, jv, stake in, stake sale, minority stake, majority stake, equity stake, strategic investment, working interest, participating interest, partnership interest]
+  - id: capital_markets
+    name: Capital Markets
+    subtopics:
+      - id: equity
+        name: Equity Raise
+        keywords: [initial public offering, ipo, ipos, public offering, secondary offering, follow-on offering, private placement, bought deal, at-the-market, atm program, share offering, stock offering, offering of common, common shares offering, units offering, flow-through, registered direct, spac, de-spac, listing on, uplisting, draft registration statement, form s-1, f-1, equity raise, equity financing, rights offering, overnight marketed]
+      - id: debt
+        name: Debt Raise
+        keywords: [senior notes, notes offering, notes due, senior secured, unsecured notes, bond*, debenture*, convertible notes, convertible senior, exchangeable notes, credit facility, credit agreement, revolving credit, revolver, term loan, loan facility, project financing, project finance, debt financing, refinanc*, green bond*, sustainability-linked, tender offer for notes, redemption of notes, notes redemption, pricing of, prices offering, upsized, commercial paper, debt offering, financing package, loan guarantee]
+      - id: capital_return
+        name: Dividends & Buybacks
+        keywords: [dividend*, quarterly distribution, cash distribution, distribution declared, declares distribution, share repurchase*, buyback*, buy-back, repurchase program, special dividend, variable dividend]
+      - id: ratings
+        name: Credit Ratings
+        keywords: [credit rating, upgrade* to, downgrade* to, moody's, s&p global ratings, fitch, investment grade, rating outlook]
+  - id: earnings
+    name: Earnings
+    subtopics:
+      - id: results
+        name: Results
+        keywords: [earnings, quarterly results, quarter results, financial results, operating results, first quarter, second quarter, third quarter, fourth quarter, full-year results, full year results, annual results, half-year results, interim results, q1, q2, q3, q4, 1q, 2q, 3q, 4q, 1h, 2h, net income, net loss, eps, ebitda, profit*, revenue*, beats estimates, misses estimates, quarterly profit]
+      - id: guidance
+        name: Guidance & Outlook
+        keywords: [guidance, outlook, forecast*, raises full-year, cuts full-year, production outlook, capital budget, capex plan, capital program, budget for 20*]
+      - id: calls
+        name: Earnings Call / Date
+        keywords: [conference call, earnings call, webcast, to report, will report, to release, release date, announces date, to announce]
+  - id: other
+    name: Other
+    subtopics:
+      - id: contracts_projects
+        name: Contracts & Projects
+        keywords: [contract*, awarded, award*, orders, order for, order from, fid, final investment decision, commissioned, commissioning, groundbreaking, breaks ground, construction, startup, start-up, first oil, first gas, first power, commercial operation, cod, offtake, supply agreement, supply deal, signs, signed, agreement, deal, tolling agreement, memorandum of understanding, mou, partnership, collaborat*]
+      - id: leadership
+        name: Leadership & Governance
+        keywords: [ceo, chief executive, cfo, chief financial, appoint*, names, named, board of directors, director, chairman, chair, resign*, retire*, succession, steps down, activist, proxy]
+      - id: operations
+        name: Operations & Production
+        keywords: [production update, operations update, operational update, output, outage, shutdown, shut down, restart*, maintenance, force majeure, spill, leak, explosion, fire at, strike, drilling results, reserves, resource estimate, operating update]
+      - id: legal_regulatory
+        name: Legal & Regulatory
+        keywords: [rate case, files with, lawsuit, sues, sued, settlement, court, ruling, regulator*, approval, approves, approved, permit*, license*, licence*, investigation, probe, fined, penalty, antitrust, ftc, doj, sec charges]
+      - id: markets_prices
+        name: Markets & Prices
+        keywords: [prices rise, prices fall, prices jump, prices slump, price rally, rally, slump, futures, benchmark, spot price*, demand outlook, supply glut, inventories, stockpiles, rig count]

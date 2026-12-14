@@ -1,0 +1,313 @@
+# Headline sources. Add, remove or disable entries here — the next run picks them up.
+#
+# Fields
+#   id            unique, lowercase, no spaces (never reuse an old id for a different feed)
+#   name          shown in the app as the source / publisher
+#   group         used to group sources in the filter: "Press Release Wire", "News Outlet", "Company IR"
+#   type          rss         – any RSS/Atom feed URL (most company IR pages have one)
+#                 google_news – a Google News search; give `query` (use site:domain.com to pin a publisher)
+#                 html        – a plain web page; give CSS selectors (see the example at the bottom)
+#   url / query   where to read from
+#   require_match true  = keep only headlines that hit an energy/mining keyword (use for broad feeds)
+#                 false = keep everything (use for feeds that are already energy-only)
+#   default_sector   sub-sector applied when nothing more specific matches, e.g. mining/precious
+#   enabled       false to pause a source without deleting it
+#
+# The app's "Sources" panel shows whether every feed worked on the last run.
+
+sources:
+  # ───────────── Press release wires (primary sources) ─────────────
+  - id: prn_energy
+    name: PR Newswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.prnewswire.com/rss/energy-latest-news/energy-latest-news-list.rss
+    require_match: false
+    default_sector: transition/general
+
+  - id: prn_heavy_industry
+    name: PR Newswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.prnewswire.com/rss/heavy-industry-manufacturing-latest-news/heavy-industry-manufacturing-latest-news-list.rss
+    require_match: true
+
+  - id: prn_environment
+    name: PR Newswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.prnewswire.com/rss/environment-latest-news/environment-latest-news-list.rss
+    require_match: true
+
+  - id: prn_all
+    name: PR Newswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.prnewswire.com/rss/news-releases-list.rss
+    require_match: true
+
+  - id: gnw_energy
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/industry/1-Energy/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Energy
+    require_match: false
+    default_sector: transition/general
+
+  - id: gnw_integrated_og
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/industry/537-Integrated%20Oil%20%26%20Gas/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Integrated%20Oil%20and%20Gas
+    require_match: false
+    default_sector: oil_gas/upstream
+
+  - id: gnw_ep
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/industry/533-Exploration%20%26%20Production/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Exploration%20and%20Production
+    require_match: false
+    default_sector: oil_gas/upstream
+
+  - id: gnw_ofs
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/industry/573-Oil%20Equipment%20%26%20Services/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Oil%20Equipment%20and%20Services
+    require_match: false
+    default_sector: oil_gas/ofs
+
+  - id: gnw_pipelines
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/industry/577-Pipelines/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Pipelines
+    require_match: false
+    default_sector: oil_gas/midstream
+
+  - id: gnw_alt_fuels
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/industry/587-Alternative%20Fuels/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Alternative%20Fuels
+    require_match: false
+    default_sector: transition/biofuels
+
+  - id: gnw_renewable_equip
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/industry/583-Renewable%20Energy%20Equipment/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Renewable%20Energy%20Equipment
+    require_match: false
+    default_sector: power/renewables
+
+  - id: gnw_general_mining
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/industry/1775-General%20Mining/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20General%20Mining
+    require_match: false
+    default_sector: mining/mining_general
+
+  - id: gnw_gold
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/industry/1777-Gold%20Mining/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Gold%20Mining
+    require_match: false
+    default_sector: mining/precious
+
+  - id: gnw_precious
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/industry/1779-Platinum%20%26%20Precious%20Metals/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Platinum%20and%20Precious%20Metals
+    require_match: false
+    default_sector: mining/precious
+
+  - id: gnw_nonferrous
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/industry/1755-Nonferrous%20Metals/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Nonferrous%20Metals
+    require_match: false
+    default_sector: mining/base_metals
+
+  - id: gnw_copper
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/industry/55102040-Copper/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Copper
+    require_match: false
+    default_sector: mining/base_metals
+
+  - id: gnw_ma
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/subjectcode/27-Mergers%20And%20Acquisitions/feedTitle/GlobeNewswire%20-%20Mergers%20And%20Acquisitions
+    require_match: true
+
+  - id: gnw_earnings
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/subjectcode/13-Earnings%20Releases%20And%20Operating%20Results/feedTitle/GlobeNewswire%20-%20Earnings%20Releases%20And%20Operating%20Results
+    require_match: true
+
+  - id: gnw_financing
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/subjectcode/17-Financing%20Agreements/feedTitle/GlobeNewswire%20-%20Financing%20Agreements
+    require_match: true
+
+  # Business Wire's own RSS links are per-account; Google News pinned to businesswire.com
+  # gives the same releases. If you create official Business Wire feeds, add them as type: rss.
+  - id: bw_oil_gas
+    name: Business Wire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:businesswire.com (oil OR gas OR LNG OR pipeline OR refinery OR midstream OR drilling OR offshore)'
+    require_match: true
+
+  - id: bw_power
+    name: Business Wire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:businesswire.com (utility OR utilities OR solar OR wind OR nuclear OR hydro OR "power plant" OR "energy storage" OR renewable)'
+    require_match: true
+
+  - id: bw_mining
+    name: Business Wire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:businesswire.com (mining OR gold OR silver OR copper OR lithium OR uranium OR "rare earth")'
+    require_match: true
+
+  # ───────────── News outlets ─────────────
+  - id: reuters_energy
+    name: Reuters
+    group: News Outlet
+    type: google_news
+    query: 'site:reuters.com (oil OR gas OR LNG OR OPEC OR refinery OR pipeline OR shale OR drilling)'
+    require_match: true
+
+  - id: reuters_power
+    name: Reuters
+    group: News Outlet
+    type: google_news
+    query: 'site:reuters.com (utility OR power OR electricity OR solar OR wind OR nuclear OR renewable OR grid)'
+    require_match: true
+
+  - id: reuters_mining
+    name: Reuters
+    group: News Outlet
+    type: google_news
+    query: 'site:reuters.com (mining OR miner OR gold OR copper OR lithium OR uranium OR "rare earths" OR nickel)'
+    require_match: true
+
+  - id: reuters_deals
+    name: Reuters
+    group: News Outlet
+    type: google_news
+    query: 'site:reuters.com (energy OR oil OR power OR mining) (acquire OR merger OR deal OR IPO OR bonds OR earnings)'
+    require_match: true
+
+  - id: bloomberg_markets
+    name: Bloomberg
+    group: News Outlet
+    type: rss
+    url: https://feeds.bloomberg.com/markets/news.rss
+    require_match: true
+
+  - id: bloomberg_energy_gn
+    name: Bloomberg
+    group: News Outlet
+    type: google_news
+    query: 'site:bloomberg.com (oil OR gas OR LNG OR power OR utility OR solar OR nuclear OR mining OR copper OR gold)'
+    require_match: true
+
+  - id: wsj_markets
+    name: WSJ
+    group: News Outlet
+    type: rss
+    url: https://feeds.content.dowjones.io/public/rss/RSSMarketsMain
+    require_match: true
+
+  - id: wsj_business
+    name: WSJ
+    group: News Outlet
+    type: rss
+    url: https://feeds.content.dowjones.io/public/rss/WSJcomUSBusiness
+    require_match: true
+
+  - id: wsj_energy_gn
+    name: WSJ
+    group: News Outlet
+    type: google_news
+    query: 'site:wsj.com (oil OR gas OR LNG OR power OR utility OR solar OR nuclear OR mining OR energy)'
+    require_match: true
+
+  - id: ft_energy
+    name: Financial Times
+    group: News Outlet
+    type: rss
+    url: https://www.ft.com/companies/energy?format=rss
+    require_match: false
+    default_sector: transition/general
+
+  - id: ft_commodities
+    name: Financial Times
+    group: News Outlet
+    type: rss
+    url: https://www.ft.com/commodities?format=rss
+    require_match: true
+
+  - id: ft_energy_gn
+    name: Financial Times
+    group: News Outlet
+    type: google_news
+    query: 'site:ft.com (oil OR gas OR LNG OR power OR utility OR renewables OR nuclear OR mining OR energy)'
+    require_match: true
+
+  - id: nyt_business
+    name: New York Times
+    group: News Outlet
+    type: rss
+    url: https://rss.nytimes.com/services/xml/rss/nyt/Business.xml
+    require_match: true
+
+  - id: nyt_climate
+    name: New York Times
+    group: News Outlet
+    type: rss
+    url: https://rss.nytimes.com/services/xml/rss/nyt/Climate.xml
+    require_match: true
+
+  # ───────────── Company investor relations (examples — enable or copy) ─────────────
+  # Most IR sites (Q4, Notified, GCS) publish an RSS feed — look for an "RSS" or
+  # "Email alerts" link on the press release page and paste it here as type: rss.
+  # For a company without RSS, a Google News query pinned to its newsroom works too:
+  - id: example_company_gn
+    name: ExxonMobil
+    group: Company IR
+    type: google_news
+    query: '"ExxonMobil" OR "Exxon Mobil" announces'
+    require_match: false
+    default_sector: oil_gas/upstream
+    enabled: false
+
+  # Plain web page with no feed: point CSS selectors at the list of releases.
+  - id: example_company_html
+    name: Example Energy Co.
+    group: Company IR
+    type: html
+    url: https://www.example.com/news
+    item_selector: "div.news-item"     # one element per release
+    title_selector: "a"                # inside the item; its text is the headline
+    link_selector: "a"                 # inside the item; its href is the link
+    date_selector: "time"              # optional; text or datetime attribute
+    require_match: false
+    enabled: false

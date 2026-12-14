@@ -1,0 +1,422 @@
+#!/usr/bin/env python3
+"""News Signal collector.
+
+Reads config/sources.yaml, fetches every enabled source, tags each headline with
+sectors / topics from config/taxonomy.yaml, merges with the stored headlines,
+drops anything older than the retention window and writes:
+
+  data/headlines.json        – everything the website needs
+  data/sources_status.json   – per-source health of the last run
+"""
+from __future__ import annotations
+
+import datetime as dt
+import hashlib
+import html as htmllib
+import json
+import re
+import sys
+import time
+import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import feedparser
+import requests
+import yaml
+from bs4 import BeautifulSoup
+from dateutil import parser as dateparser
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIG = ROOT / "config"
+DATA = ROOT / "data"
+UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
+      "Chrome/124.0 Safari/537.36 NewsSignal/1.0")
+
+TICKER_RE = re.compile(
+    r"\b(NYSE American|NYSE Arca|NYSE|NASDAQ|Nasdaq|TSX-?V|TSXV|TSX|ASX|LSE|AIM|OTCQX|OTCQB|OTC|CSE|JSE|ASX)"
+    r"\s*:\s*\$?([A-Z][A-Z0-9]{0,6}(?:\.[A-Z]{1,2})?)\b")
+
+
+# ───────────────────────── helpers ─────────────────────────
+def load_yaml(name: str):
+    return yaml.safe_load((CONFIG / name).read_text(encoding="utf-8")) or {}
+
+
+def utcnow() -> dt.datetime:
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def iso(d: dt.datetime) -> str:
+    return d.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def parse_iso(s: str) -> dt.datetime:
+    return dt.datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
+
+
+def clean_text(s: str | None) -> str:
+    if not s:
+        return ""
+    s = re.sub(r"<[^>]+>", " ", s)
+    s = htmllib.unescape(s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def norm_url(u: str) -> str:
+    try:
+        p = urllib.parse.urlsplit(u.strip())
+        q = [(k, v) for k, v in urllib.parse.parse_qsl(p.query, keep_blank_values=True)
+             if not k.lower().startswith(("utm_", "cmp", "mod", "ref", "src"))]
+        path = p.path.rstrip("/") or "/"
+        return urllib.parse.urlunsplit((p.scheme.lower(), p.netloc.lower(), path,
+                                        urllib.parse.urlencode(q), ""))
+    except Exception:
+        return u.strip()
+
+
+def title_key(t: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "", t.lower())[:140]
+
+
+def make_id(url: str, title: str) -> str:
+    return hashlib.sha1((norm_url(url) or title_key(title)).encode()).hexdigest()[:16]
+
+
+# ───────────────────────── classification ─────────────────────────
+def kw_regex(words, case_sensitive=False):
+    parts = []
+    for w in words or []:
+        w = str(w).strip()
+        if not case_sensitive:
+            w = w.lower()
+        if not w:
+            continue
+        star = w.endswith("*")
+        w = w.rstrip("*")
+        p = re.escape(w).replace(r"\ ", r"[\s\-]+")
+        if star:
+            p += r"[\w\-]*"
+        parts.append(p)
+    if not parts:
+        return None
+    parts.sort(key=len, reverse=True)
+    return re.compile(r"(?<![\w&])(?:" + "|".join(parts) + r")(?![\w&])", 0 if case_sensitive else re.I)
+
+
+class Classifier:
+    def __init__(self, taxonomy: dict, companies: dict | None = None):
+        self.subs = []    # (sector_id, sub_id, include_re, exclude_re)
+        self.companies = []  # (sector_id, sub_id, case-sensitive name regex)
+        for key, names in (companies or {}).items():
+            if "/" in str(key) and names:
+                sec, sub = str(key).split("/", 1)
+                self.companies.append((sec, sub, kw_regex(names, case_sensitive=True)))
+        self.topics = []  # (topic_id, sub_id, include_re)
+        for sec in taxonomy.get("sectors", []):
+            for sub in sec.get("subsectors", []):
+                self.subs.append((sec["id"], sub["id"], kw_regex(sub.get("keywords")),
+                                  kw_regex(sub.get("exclude"))))
+        for top in taxonomy.get("topics", []):
+            for sub in top.get("subtopics", []):
+                self.topics.append((top["id"], sub["id"], kw_regex(sub.get("keywords"))))
+
+    def classify(self, title: str, summary: str):
+        text = f"{title} . {summary}"
+        sectors, subs = [], []
+        specific = False
+        for sec, sub, inc, exc in self.subs:
+            if not inc:
+                continue
+            t = exc.sub(" ", text) if exc else text
+            if inc.search(t):
+                if sub == "general":          # only use the catch-all if nothing else hit
+                    continue
+                specific = True
+                subs.append(f"{sec}/{sub}")
+                if sec not in sectors:
+                    sectors.append(sec)
+        for sec, sub, rx in self.companies:
+            key = f"{sec}/{sub}"
+            if rx and key not in subs and rx.search(text):
+                specific = True
+                subs.append(key)
+                if sec not in sectors:
+                    sectors.append(sec)
+        if not specific:
+            for sec, sub, inc, exc in self.subs:
+                if sub == "general" and inc:
+                    t = exc.sub(" ", text) if exc else text
+                    if inc.search(t):
+                        subs.append(f"{sec}/{sub}")
+                        sectors.append(sec)
+        topics, subtopics = [], []
+        # Topic matching weights the headline: sub-topics from the title, or from the
+        # summary only when the title gives no primary topic.
+        for scope in (title, text):
+            for top, sub, inc in self.topics:
+                if inc and inc.search(scope):
+                    key = f"{top}/{sub}"
+                    if key not in subtopics:
+                        subtopics.append(key)
+                    if top not in topics and top != "other":
+                        topics.append(top)
+            if topics:
+                break
+        if not topics:
+            topics = ["other"]
+        return sectors, subs, topics, subtopics
+
+
+def tickers(text: str):
+    out = []
+    for ex, tk in TICKER_RE.findall(text):
+        ex = ex.upper().replace("TSX-V", "TSXV")
+        v = f"{ex}:{tk}"
+        if v not in out:
+            out.append(v)
+    return out[:6]
+
+
+# ───────────────────────── fetching ─────────────────────────
+def http_get(url: str, timeout: int) -> bytes:
+    if url.startswith("file://"):
+        return Path(url[7:]).read_bytes()
+    r = requests.get(url, timeout=timeout, headers={
+        "User-Agent": UA,
+        "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, text/html;q=0.9, */*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+    })
+    r.raise_for_status()
+    return r.content
+
+
+def entry_date(e) -> dt.datetime | None:
+    for k in ("published_parsed", "updated_parsed", "created_parsed"):
+        v = e.get(k)
+        if v:
+            try:
+                return dt.datetime(*v[:6], tzinfo=dt.timezone.utc)
+            except Exception:
+                pass
+    for k in ("published", "updated", "dc_date"):
+        if e.get(k):
+            try:
+                d = dateparser.parse(e[k])
+                return d if d.tzinfo else d.replace(tzinfo=dt.timezone.utc)
+            except Exception:
+                pass
+    return None
+
+
+def google_news_url(src: dict, settings: dict) -> str:
+    g = settings.get("google_news", {})
+    q = src["query"]
+    if g.get("window"):
+        q += f" when:{g['window']}"
+    params = {"q": q, "hl": g.get("hl", "en-US"), "gl": g.get("gl", "US"), "ceid": g.get("ceid", "US:en")}
+    return "https://news.google.com/rss/search?" + urllib.parse.urlencode(params)
+
+
+def fetch_feed(src: dict, settings: dict):
+    url = google_news_url(src, settings) if src["type"] == "google_news" else src["url"]
+    raw = http_get(url, settings.get("request_timeout", 25))
+    feed = feedparser.parse(raw)
+    if feed.bozo and not feed.entries:
+        raise ValueError(f"unreadable feed: {feed.get('bozo_exception')}")
+    out = []
+    for e in feed.entries:
+        title = clean_text(e.get("title"))
+        link = e.get("link") or ""
+        if not title or not link:
+            continue
+        publisher = src["name"]
+        if src["type"] == "google_news":
+            st = (e.get("source") or {}).get("title") or ""
+            if st and title.endswith(" - " + st):
+                title = title[: -len(st) - 3].strip()
+            elif " - " in title:
+                title = title.rsplit(" - ", 1)[0].strip()
+            summary = ""  # Google News summaries just repeat the title
+        else:
+            summary = clean_text(e.get("summary") or e.get("description"))
+        out.append({"title": title, "url": link, "summary": summary,
+                    "published": entry_date(e), "publisher": publisher})
+    return out
+
+
+def fetch_html(src: dict, settings: dict):
+    raw = http_get(src["url"], settings.get("request_timeout", 25))
+    soup = BeautifulSoup(raw, "html.parser")
+    out = []
+    for node in soup.select(src["item_selector"]):
+        t = node.select_one(src.get("title_selector", "a"))
+        a = node.select_one(src.get("link_selector", "a"))
+        if not t or not a or not a.get("href"):
+            continue
+        d = None
+        if src.get("date_selector"):
+            dn = node.select_one(src["date_selector"])
+            if dn:
+                try:
+                    d = dateparser.parse(dn.get("datetime") or dn.get_text(" ", strip=True))
+                    d = d if d.tzinfo else d.replace(tzinfo=dt.timezone.utc)
+                except Exception:
+                    d = None
+        out.append({"title": clean_text(t.get_text(" ")), "url": urllib.parse.urljoin(src["url"], a["href"]),
+                    "summary": "", "published": d, "publisher": src["name"]})
+    if not out:
+        raise ValueError("no items matched item_selector")
+    return out
+
+
+def fetch_source(src: dict, settings: dict):
+    t0 = time.time()
+    try:
+        items = fetch_html(src, settings) if src["type"] == "html" else fetch_feed(src, settings)
+        return src, items, None, int((time.time() - t0) * 1000)
+    except Exception as ex:  # one bad feed must never stop the run
+        return src, [], f"{type(ex).__name__}: {str(ex)[:200]}", int((time.time() - t0) * 1000)
+
+
+# ───────────────────────── main ─────────────────────────
+def main() -> int:
+    settings = load_yaml("settings.yaml")
+    taxonomy = load_yaml("taxonomy.yaml")
+    sources = [s for s in load_yaml("sources.yaml").get("sources", []) if s.get("enabled", True)]
+    src_by_id = {s["id"]: s for s in sources}
+    companies = load_yaml("companies.yaml") if (CONFIG / "companies.yaml").exists() else {}
+    clf = Classifier(taxonomy, companies)
+    excl = re.compile("|".join(settings.get("exclude_patterns") or ["$^"]), re.I)
+    now = utcnow()
+    cutoff = now - dt.timedelta(days=settings.get("retention_days", 30))
+    summary_chars = settings.get("summary_chars", 240)
+
+    DATA.mkdir(exist_ok=True)
+    old_items, old_status = [], {}
+    hp, sp = DATA / "headlines.json", DATA / "sources_status.json"
+    if hp.exists():
+        try:
+            old_items = json.loads(hp.read_text(encoding="utf-8")).get("items", [])
+        except Exception:
+            print("warning: could not read previous headlines.json, starting fresh")
+    if sp.exists():
+        try:
+            old_status = {s["id"]: s for s in json.loads(sp.read_text(encoding="utf-8")).get("sources", [])}
+        except Exception:
+            pass
+
+    with ThreadPoolExecutor(max_workers=settings.get("workers", 8)) as pool:
+        results = list(pool.map(lambda s: fetch_source(s, settings), sources))
+
+    # Build candidate list: existing items first (keep first_seen), then fresh ones.
+    candidates = []
+    for it in old_items:
+        candidates.append(dict(it, _fresh=False))
+    status = []
+    for src, items, err, ms in results:
+        for it in items:
+            pub = it["published"] or now
+            if pub > now + dt.timedelta(hours=6):
+                pub = now
+            candidates.append({
+                "id": make_id(it["url"], it["title"]),
+                "title": it["title"][:400],
+                "url": it["url"],
+                "summary": it["summary"][:summary_chars],
+                "source": src["id"],
+                "publisher": it["publisher"],
+                "group": src.get("group", "Other"),
+                "published": iso(pub),
+                "first_seen": iso(now),
+                "_fresh": True,
+            })
+        prev = old_status.get(src["id"], {})
+        status.append({
+            "id": src["id"], "name": src["name"], "group": src.get("group", "Other"), "type": src["type"],
+            "ok": err is None, "error": err, "fetched": len(items), "kept": 0, "new": 0, "ms": ms,
+            "last_run": iso(now),
+            "last_success": iso(now) if err is None else prev.get("last_success"),
+        })
+    st_by_id = {s["id"]: s for s in status}
+
+    by_id, by_title = {}, {}
+    for c in candidates:
+        try:
+            pub = parse_iso(c["published"])
+        except Exception:
+            continue
+        if pub < cutoff or excl.search(c["title"]):
+            continue
+        src = src_by_id.get(c["source"], {})
+        sectors, subs, topics, subtopics = clf.classify(c["title"], c.get("summary", ""))
+        if not subs:
+            ds = src.get("default_sector")
+            if ds:
+                subs, sectors = [ds], [ds.split("/")[0]]
+            elif src.get("require_match", True) or not src:
+                continue
+            else:
+                subs, sectors = ["transition/general"], ["transition"]
+        c.update(sectors=sectors, subsectors=subs, topics=topics, subtopics=subtopics,
+                 tickers=tickers(c["title"] + " " + c.get("summary", "")))
+
+        tk = title_key(c["title"])
+        existing = by_id.get(c["id"]) or by_title.get(tk)
+        if existing:
+            # Same story: keep the earliest first_seen and prefer direct feeds over Google News.
+            existing["first_seen"] = min(existing["first_seen"], c["first_seen"])
+            if (src.get("type") != "google_news"
+                    and src_by_id.get(existing["source"], {}).get("type") == "google_news"):
+                keep = {k: existing[k] for k in ("first_seen",)}
+                existing.update({k: v for k, v in c.items() if k != "first_seen"}, **keep)
+            if c["_fresh"] and c["source"] in st_by_id:
+                st_by_id[c["source"]]["kept"] += 1
+            continue
+        if c["_fresh"]:
+            if c["source"] in st_by_id:
+                st_by_id[c["source"]]["kept"] += 1
+                st_by_id[c["source"]]["new"] += 1
+        by_id[c["id"]] = c
+        by_title[tk] = c
+
+    items = sorted(by_id.values(), key=lambda x: x["published"], reverse=True)
+    items = items[: settings.get("max_items", 25000)]
+    for it in items:
+        it.pop("_fresh", None)
+
+    sources_meta = []
+    seen = set()
+    for s in sources:
+        sources_meta.append({"id": s["id"], "name": s["name"], "group": s.get("group", "Other")})
+        seen.add(s["id"])
+
+    out = {
+        "generated_at": iso(now),
+        "retention_days": settings.get("retention_days", 30),
+        "taxonomy": {
+            "sectors": [{"id": s["id"], "name": s["name"],
+                         "subsectors": [{"id": f"{s['id']}/{u['id']}", "name": u["name"]} for u in s.get("subsectors", [])]}
+                        for s in taxonomy.get("sectors", [])],
+            "topics": [{"id": t["id"], "name": t["name"],
+                        "subtopics": [{"id": f"{t['id']}/{u['id']}", "name": u["name"]} for u in t.get("subtopics", [])]}
+                       for t in taxonomy.get("topics", [])],
+        },
+        "sources": sources_meta,
+        "items": items,
+    }
+    hp.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    sp.write_text(json.dumps({"generated_at": iso(now), "sources": status}, ensure_ascii=False, indent=1),
+                  encoding="utf-8")
+
+    ok = sum(1 for s in status if s["ok"])
+    new = sum(s["new"] for s in status)
+    print(f"{len(items)} headlines stored ({new} new) · {ok}/{len(status)} sources OK")
+    for s in status:
+        flag = "OK " if s["ok"] else "ERR"
+        print(f"  {flag} {s['id']:<22} fetched={s['fetched']:<4} kept={s['kept']:<4} new={s['new']:<4} {s['error'] or ''}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

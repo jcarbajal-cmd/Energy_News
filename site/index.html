@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>News Signal · Energy</title>
+<meta name="description" content="Energy, power and mining headlines from press release wires and major financial outlets.">
+<meta name="theme-color" content="#0f1720" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="News Signal">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--accent)"/><path d="M6 20h5l3-9 4 13 3-8h5" fill="none" stroke="var(--accent-ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><strong>News Signal</strong><span>Energy · Power · Mining</span></div>
+  </div>
+  <button id="statusBtn" class="status" title="Source health"><i id="statusDot"></i><span id="updated">Loading…</span></button>
+</header>
+
+<div class="bar">
+  <div class="searchwrap">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <input id="q" type="search" placeholder="Search headlines, tickers, #lng #equity…" autocomplete="off" enterkeyhint="search">
+    <button id="helpBtn" class="ghost" title="Search tips" aria-label="Search tips">?</button>
+  </div>
+  <button id="filterBtn" class="filterbtn">Filters <b id="filterCount"></b></button>
+</div>
+
+<div class="quick">
+  <div class="seg" id="dateSeg" role="group" aria-label="Date range">
+    <button data-d="1d">24h</button><button data-d="3d">3d</button><button data-d="7d">7d</button><button data-d="all">All</button><button data-d="custom">Custom</button>
+  </div>
+  <div class="seg" id="topicSeg" role="group" aria-label="Topic"></div>
+</div>
+<div class="custom-dates" id="customDates" hidden>
+  <label>From <input type="date" id="dFrom"></label>
+  <label>To <input type="date" id="dTo"></label>
+</div>
+
+<div class="layout">
+  <aside id="panel" class="panel" aria-label="Filters">
+    <div class="panel-head"><strong>Filters</strong><button id="clearAll" class="ghost">Clear all</button><button id="closePanel" class="ghost close" aria-label="Close">✕</button></div>
+    <section><h3>Sector</h3><div id="fSectors" class="tree"></div></section>
+    <section><h3>Topic</h3><div id="fTopics" class="tree"></div></section>
+    <section><h3>Source</h3><div id="fSources" class="tree"></div></section>
+    <button id="applyPanel" class="primary apply">Show results</button>
+  </aside>
+
+  <main>
+    <div id="chips" class="chips"></div>
+    <div class="resultline"><span id="count"></span><button id="shareBtn" class="ghost">Copy link to this view</button></div>
+    <div id="list"></div>
+    <div id="more" class="more"></div>
+  </main>
+</div>
+
+<dialog id="statusDlg">
+  <div class="dlg-head"><strong>Sources</strong><button class="ghost close" data-close>✕</button></div>
+  <p class="muted" id="statusSummary"></p>
+  <div id="statusTable"></div>
+  <p class="muted small">To add or change a source, edit <code>config/sources.yaml</code> in the GitHub repository. The site refreshes on the next run.</p>
+</dialog>
+
+<dialog id="helpDlg">
+  <div class="dlg-head"><strong>Search tips</strong><button class="ghost close" data-close>✕</button></div>
+  <ul class="tips">
+    <li><code>lithium offtake</code> — every word must appear</li>
+    <li><code>"senior notes"</code> — exact phrase</li>
+    <li><code>-guidance</code> — exclude a word</li>
+    <li><code>#lng</code> <code>#equity</code> <code>#nuclear</code> <code>#ma</code> — match a sector, sub-sector or topic tag</li>
+    <li><code>$XOM</code> or <code>NYSE:XOM</code> — match a ticker</li>
+    <li><code>@reuters</code> — match a source</li>
+  </ul>
+  <p class="muted small">Tap any tag on a headline to filter by it. Filters and search are saved in the page address, so “Copy link” shares the exact view.</p>
+</dialog>
+
+<div id="backdrop" class="backdrop" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
