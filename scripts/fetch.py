@@ -178,6 +178,43 @@ def tickers(text: str):
     return out[:6]
 
 
+
+# ───────────────────────── language filter ─────────────────────────
+# Lightweight check with no extra dependencies: counts common English words
+# against common words of other Latin-script languages, and rejects text that
+# is mostly non-Latin script (Chinese, Japanese, Cyrillic, Arabic, ...).
+_EN = set("""the a an and of to in for on with by at from as is are was were be has have had will
+would its it this that new announces announced reports report results quarter year first second third fourth
+million billion company shares share inc corp ltd plc acquire acquisition agreement deal sells buys says
+over after amid into up down more than not but or record sales energy oil gas power""".split())
+_FOREIGN = set("""le la les des du une un et est sont dans pour sur avec par au aux ce cette qui que nous son sa ses
+annonce résultats trimestre société milliards millions leur plus
+el los las del una con por para como según sobre sus anuncia resultados trimestre empresa millones
+der die das und ist sind mit für auf von zum zur ein eine einer den dem des gibt nach bei wird werden unternehmen
+il di della delle dei degli nel nella con per sono anche annuncia risultati società milioni
+o os da do das dos em uma com para pelo pela anuncia resultados empresa milhões de na nos nas ao
+het een van en op voor met zijn wordt naar bij ook
+och att det för med som på är av till""".split()) - _EN
+_WORD = re.compile(r"[^\W\d_]+", re.U)
+
+
+def is_english(text: str) -> bool:
+    letters = [c for c in text if c.isalpha()]
+    if not letters:
+        return True
+    latin = sum(1 for c in letters if ord(c) < 0x250)
+    if latin / len(letters) < 0.7:              # mostly non-Latin script
+        return False
+    words = [w.lower() for w in _WORD.findall(text)]
+    en = sum(1 for w in words if w in _EN)
+    fo = sum(1 for w in words if w in _FOREIGN)
+    accented = sum(1 for c in letters if 0xC0 <= ord(c) < 0x250)
+    if fo >= 2 and fo > en:
+        return False
+    if fo >= 1 and en == 0 and accented >= 2:   # short foreign headline with accents
+        return False
+    return True
+
 # ───────────────────────── fetching ─────────────────────────
 def http_get(url: str, timeout: int) -> bytes:
     if url.startswith("file://"):
@@ -291,6 +328,7 @@ def main() -> int:
     now = utcnow()
     cutoff = now - dt.timedelta(days=settings.get("retention_days", 30))
     summary_chars = settings.get("summary_chars", 240)
+    english_only = settings.get("english_only", True)
 
     DATA.mkdir(exist_ok=True)
     old_items, old_status = [], {}
@@ -347,6 +385,8 @@ def main() -> int:
         except Exception:
             continue
         if pub < cutoff or excl.search(c["title"]):
+            continue
+        if english_only and not is_english(c["title"] + " " + c.get("summary", "")):
             continue
         src = src_by_id.get(c["source"], {})
         sectors, subs, topics, subtopics = clf.classify(c["title"], c.get("summary", ""))
