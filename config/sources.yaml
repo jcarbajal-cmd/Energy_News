@@ -176,6 +176,7 @@ sources:
     type: rss
     url: https://www.globenewswire.com/RssFeed/subjectcode/17-Financing%20Agreements/feedTitle/GlobeNewswire%20-%20Financing%20Agreements
     require_match: true
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
 
   # GlobeNewswire refuses requests from GitHub's servers (HTTP 403), so its releases
   # come through Google News searches pinned to globenewswire.com instead.
@@ -205,6 +206,84 @@ sources:
     group: Press Release Wire
     type: google_news
     query: 'site:globenewswire.com (energy OR oil OR gas OR power OR mining) (acquisition OR merger OR offering OR notes OR financing OR results)'
+    require_match: true
+
+  # ACCESS Newswire (formerly Accesswire) has no public RSS feed, so its releases come
+  # through Google News searches pinned to its domains. Strong on junior mining and small caps.
+  - id: access_oil_gas_gn
+    name: ACCESS Newswire
+    group: Press Release Wire
+    type: google_news
+    query: '(site:accessnewswire.com OR site:accesswire.com) (oil OR gas OR LNG OR pipeline OR refinery OR drilling OR offshore)'
+    require_match: true
+
+  - id: access_power_gn
+    name: ACCESS Newswire
+    group: Press Release Wire
+    type: google_news
+    query: '(site:accessnewswire.com OR site:accesswire.com) (utility OR solar OR wind OR nuclear OR hydro OR "energy storage" OR renewable OR hydrogen)'
+    require_match: true
+
+  - id: access_mining_gn
+    name: ACCESS Newswire
+    group: Press Release Wire
+    type: google_news
+    query: '(site:accessnewswire.com OR site:accesswire.com) (mining OR gold OR silver OR copper OR lithium OR uranium OR "rare earth" OR drilling)'
+    require_match: true
+
+  - id: access_deals_gn
+    name: ACCESS Newswire
+    group: Press Release Wire
+    type: google_news
+    query: '(site:accessnewswire.com OR site:accesswire.com) (energy OR oil OR gas OR mining OR metals) (acquisition OR merger OR "private placement" OR offering OR financing OR results)'
+    require_match: true
+
+  # ACCESS Newswire has no RSS feed; the collector reads its industry newsroom pages directly.
+  - id: accessnewswire_energy
+    name: ACCESS Newswire
+    group: Press Release Wire
+    type: html
+    url: https://www.accessnewswire.com/newsroom/industry/oil-gas-and-energy
+    item_selector: "h2:has(a[href*='/newsroom/en/'])"
+    title_selector: "a"
+    link_selector: "a"
+    date_from_text: true
+    timezone: America/New_York
+    require_match: false
+    default_sector: transition/general
+
+  - id: accessnewswire_mining
+    name: ACCESS Newswire
+    group: Press Release Wire
+    type: html
+    url: https://www.accessnewswire.com/newsroom/industry/metals-and-mining
+    item_selector: "h2:has(a[href*='/newsroom/en/'])"
+    title_selector: "a"
+    link_selector: "a"
+    date_from_text: true
+    timezone: America/New_York
+    require_match: false
+    default_sector: mining/mining_general
+
+  - id: accessnewswire_utilities
+    name: ACCESS Newswire
+    group: Press Release Wire
+    type: html
+    url: https://www.accessnewswire.com/newsroom/industry/utilities
+    item_selector: "h2:has(a[href*='/newsroom/en/'])"
+    title_selector: "a"
+    link_selector: "a"
+    date_from_text: true
+    timezone: America/New_York
+    require_match: false
+    default_sector: power/utilities
+
+  # Backup in case ACCESS Newswire blocks GitHub's servers or changes its page layout.
+  - id: accessnewswire_gn
+    name: ACCESS Newswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:accessnewswire.com (oil OR gas OR energy OR power OR utility OR solar OR nuclear OR mining OR gold OR lithium OR uranium)'
     require_match: true
 
   # Business Wire's own RSS links are per-account; Google News pinned to businesswire.com
@@ -318,6 +397,14 @@ sources:
     query: 'site:ft.com (oil OR gas OR LNG OR power OR utility OR renewables OR nuclear OR mining OR energy)'
     require_match: true
 
+  # Chapter 11 filing alerts and case summaries (all industries; only energy/mining-related cases are kept)
+  - id: bondoro
+    name: Bondoro
+    group: News Outlet
+    type: rss
+    url: https://bondoro.com/rss/
+    require_match: true
+
   - id: nyt_business
     name: New York Times
     group: News Outlet
@@ -330,6 +417,82 @@ sources:
     group: News Outlet
     type: rss
     url: https://rss.nytimes.com/services/xml/rss/nyt/Climate.xml
+    require_match: true
+
+  # Hart Energy: energy trade publication, no public RSS → Google News
+  - id: hart_energy_gn
+    name: Hart Energy
+    group: News Outlet
+    type: google_news
+    query: 'site:hartenergy.com'
+    require_match: false
+    default_sector: oil_gas/upstream
+
+  # Yahoo Finance: its general news feeds were shut down in Oct 2026; per-ticker headline feeds still work.
+  # Each feed returns ~20 recent stories for the listed tickers — edit the symbols to match your coverage.
+  - id: yahoo_upstream
+    name: Yahoo Finance
+    group: News Outlet
+    type: rss
+    url: https://feeds.finance.yahoo.com/rss/2.0/headline?s=XOM,CVX,COP,OXY,EOG,DVN,FANG,EQT,EXE,CTRA&region=US&lang=en-US
+    require_match: true
+
+  - id: yahoo_midstream_ofs
+    name: Yahoo Finance
+    group: News Outlet
+    type: rss
+    url: https://feeds.finance.yahoo.com/rss/2.0/headline?s=KMI,WMB,ET,EPD,OKE,LNG,SLB,HAL,BKR,MPC,VLO,PSX&region=US&lang=en-US
+    require_match: true
+
+  - id: yahoo_power
+    name: Yahoo Finance
+    group: News Outlet
+    type: rss
+    url: https://feeds.finance.yahoo.com/rss/2.0/headline?s=NEE,DUK,SO,D,AEP,EXC,VST,CEG,NRG,TLN,FSLR,GEV&region=US&lang=en-US
+    require_match: true
+
+  - id: yahoo_mining
+    name: Yahoo Finance
+    group: News Outlet
+    type: rss
+    url: https://feeds.finance.yahoo.com/rss/2.0/headline?s=NEM,GOLD,FCX,SCCO,AEM,MP,ALB,CCJ,UEC,TECK,RIO,BHP&region=US&lang=en-US
+    require_match: true
+
+  - id: yahoo_energy_gn
+    name: Yahoo Finance
+    group: News Outlet
+    type: google_news
+    query: 'site:finance.yahoo.com (oil OR gas OR LNG OR utility OR power OR solar OR nuclear OR mining OR copper OR gold)'
+    require_match: true
+
+  # TechCrunch: energy tech, climate tech, fusion, batteries, startup funding
+  - id: techcrunch_climate
+    name: TechCrunch
+    group: News Outlet
+    type: rss
+    url: https://techcrunch.com/category/climate/feed/
+    require_match: true
+
+  - id: techcrunch_all
+    name: TechCrunch
+    group: News Outlet
+    type: rss
+    url: https://techcrunch.com/feed/
+    require_match: true
+
+  # Hacker News: front page + stories with 50+ points (kept only when energy related)
+  - id: hn_frontpage
+    name: Hacker News
+    group: News Outlet
+    type: rss
+    url: https://news.ycombinator.com/rss
+    require_match: true
+
+  - id: hn_popular
+    name: Hacker News
+    group: News Outlet
+    type: rss
+    url: https://hnrss.org/newest?points=50
     require_match: true
 
   # ───────────── Company investor relations (examples — enable or copy) ─────────────

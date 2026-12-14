@@ -162,6 +162,18 @@ topics:
       - id: calls
         name: Earnings Call / Date
         keywords: [conference call, earnings call, webcast, to report, will report, to release, release date, announces date, to announce]
+  - id: bankruptcy
+    name: Bankruptcy
+    subtopics:
+      - id: filing
+        name: Bankruptcy Filing
+        keywords: [bankruptcy, bankrupt, chapter 11, chapter 7, chapter 15, ccaa, companies' creditors arrangement act, insolvency, insolvent, receivership, receiver appointed, creditor protection, bankruptcy protection, voluntary petition, liquidation, liquidator, administrators appointed, enters administration, administration order, files for protection, winding up, petition for relief, filing alert]
+      - id: distress
+        name: Restructuring & Distress
+        keywords: [restructuring support agreement, debt restructuring, financial restructuring, balance sheet restructuring, recapitalization, forbearance, forbearance agreement, missed interest payment, missed coupon, grace period, going concern, substantial doubt, event of default, payment default, debtor-in-possession, dip financing, dip loan, distressed, creditor group, ad hoc group, out-of-court restructuring, cleansing materials, delisting notice, prepackaged, pre-packaged, distressed exchange, debt default, defaults on, creditors committee]
+      - id: emergence
+        name: Emergence & Court Sales
+        keywords: [emerges from bankruptcy, emerged from chapter 11, emergence from chapter 11, plan of reorganization, reorganization plan, plan confirmation, confirms plan, confirmed plan, section 363, 363 sale, stalking horse, bankruptcy court, court-approved sale, bankruptcy auction, case summary]
   - id: other
     name: Other
     subtopics:
