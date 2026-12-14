@@ -550,6 +550,77 @@ sources:
     require_match: true
     enabled: false    # hnrss.org (third-party) times out from GitHub servers; hn_frontpage covers popular stories
 
+  # ───────────── More outlets (added Dec 2026) ─────────────
+  - id: cnbc_energy
+    name: CNBC
+    group: News Outlet
+    type: rss
+    url: https://www.cnbc.com/id/19836768/device/rss/rss.html
+    require_match: false
+    default_sector: transition/general
+
+  - id: cnbc_energy_gn
+    name: CNBC
+    group: News Outlet
+    type: google_news
+    query: 'site:cnbc.com (oil OR gas OR LNG OR OPEC OR utility OR power OR solar OR nuclear OR mining OR copper OR gold)'
+    require_match: true
+
+  # Forbes has no working public energy feed → Google News
+  - id: forbes_energy_gn
+    name: Forbes
+    group: News Outlet
+    type: google_news
+    query: 'site:forbes.com (oil OR gas OR LNG OR utility OR "power grid" OR solar OR nuclear OR mining OR "energy transition")'
+    require_match: true
+
+  # Barron's old feeds stopped working in 2019 → Google News
+  - id: barrons_energy_gn
+    name: Barron's
+    group: News Outlet
+    type: google_news
+    query: 'site:barrons.com (oil OR gas OR LNG OR utility OR power OR solar OR nuclear OR mining OR copper OR gold OR energy)'
+    require_match: true
+
+  - id: economist_business
+    name: The Economist
+    group: News Outlet
+    type: rss
+    url: https://www.economist.com/business/rss.xml
+    require_match: true
+
+  - id: economist_finance
+    name: The Economist
+    group: News Outlet
+    type: rss
+    url: https://www.economist.com/finance-and-economics/rss.xml
+    require_match: true
+
+  - id: motley_fool
+    name: Motley Fool
+    group: News Outlet
+    type: rss
+    url: http://feeds.fool.com/usmf/foolwatch
+    require_match: true
+
+  # Google News across ALL publishers (also covers what Google Finance shows, which has no feed).
+  # The publisher shown is the actual outlet (e.g. OilPrice.com, Axios, MarketWatch).
+  - id: gnews_energy_deals
+    name: Google News
+    group: Google News (all publishers)
+    type: google_news
+    query: '(oil OR gas OR LNG OR pipeline OR utility OR "power plant" OR solar OR wind OR nuclear OR mining OR lithium OR uranium) (acquire OR acquisition OR merger OR "to buy" OR stake OR IPO OR "share offering" OR "notes offering" OR bankruptcy OR "Chapter 11")'
+    require_match: true
+    publisher_from_feed: true
+
+  - id: gnews_energy_earnings
+    name: Google News
+    group: Google News (all publishers)
+    type: google_news
+    query: '(oil OR gas OR LNG OR utility OR power OR solar OR nuclear OR mining OR copper OR gold) ("quarterly results" OR "quarter results" OR earnings OR guidance OR "profit")'
+    require_match: true
+    publisher_from_feed: true
+
   # ───────────── Company investor relations (examples — enable or copy) ─────────────
   # Most IR sites (Q4, Notified, GCS) publish an RSS feed — look for an "RSS" or
   # "Email alerts" link on the press release page and paste it here as type: rss.
