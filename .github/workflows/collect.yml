@@ -2,7 +2,7 @@ name: Collect headlines & publish site
 
 on:
   schedule:
-    - cron: "*/30 * * * *"      # every 30 minutes (GitHub may start runs a few minutes late)
+       - cron: "7,22,37,52 * * * *"   # every 15 minutes 
   workflow_dispatch:            # "Run workflow" button in the Actions tab
   push:
     branches: [main]
