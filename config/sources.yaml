@@ -300,6 +300,16 @@ sources:
     timezone: America/New_York
     require_match: false
     default_sector: transition/general
+    enabled: false    # Business Wire blocks GitHub servers (403); covered by the Google News searches below
+
+  # Business Wire deals and financings: catches releases whose headline names a watchlist company
+  # but has no energy words (e.g. "Targa Resources to Acquire Kinetik").
+  - id: bw_deals_gn
+    name: Business Wire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:businesswire.com (acquire OR acquisition OR merger OR "to be acquired" OR divestiture OR "joint venture" OR offering OR "senior notes" OR "private placement" OR "credit facility")'
+    require_match: true
 
   # Energy investors (PE, infrastructure, credit funds) across the press-release wires
   - id: investors_wires_gn
