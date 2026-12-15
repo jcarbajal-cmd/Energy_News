@@ -474,7 +474,16 @@ def main() -> int:
     # max_slow_per_run of them per run, longest-waiting first, so they never all fire at once.
     fast = [s for s in sources if not s.get("interval_minutes")]
     slow_due = [s for s in sources if s.get("interval_minutes") and due(s, old_status.get(s["id"], {}), now)]
-    slow_due.sort(key=lambda s: old_status.get(s["id"], {}).get("last_fetch") or "")
+    def overdue(s):   # never fetched first, then the most overdue relative to its own interval
+        prev = old_status.get(s["id"], {})
+        last = prev["last_fetch"] if "last_fetch" in prev else prev.get("last_run")
+        if not last:
+            return float("inf")
+        try:
+            return (now - parse_iso(last)).total_seconds() / 60 / float(s["interval_minutes"])
+        except Exception:
+            return float("inf")
+    slow_due.sort(key=overdue, reverse=True)
     to_fetch = fast + slow_due[: settings.get("max_slow_per_run", 8)]
     skipped = [s for s in sources if s not in to_fetch]
     with ThreadPoolExecutor(max_workers=settings.get("workers", 8)) as pool:
