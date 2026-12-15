@@ -32,3 +32,10 @@ exclude_patterns:
   - "fact\\.mr"
   - "data bridge market"
   - "allied market research"
+
+# Self-learning company watchlist (data/learned_companies.json on the data branch).
+# Companies named as "Name (EXCHANGE: TICKER)" in energy press releases are remembered, and later
+# headlines naming them are kept even without energy words.
+self_learning: true
+learned_keep_days: 365    # forget companies not seen in energy releases for this long
+learned_blocklist: []     # names the learner must ignore, e.g. ["Goldman Sachs", "Acme Holdings"]

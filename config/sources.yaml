@@ -12,6 +12,8 @@
 #                 false = keep everything (use for feeds that are already energy-only)
 #   default_sector   sub-sector applied when nothing more specific matches, e.g. mining/precious
 #   enabled       false to pause a source without deleting it
+#   interval_minutes  optional: fetch this source at most this often (e.g. 60 = hourly) to reduce load
+#   publisher_from_feed  optional (google_news): show the actual outlet of each result as its source
 #
 # The app's "Sources" panel shows whether every feed worked on the last run.
 
@@ -327,6 +329,7 @@ sources:
     query: '(site:businesswire.com OR site:prnewswire.com OR site:globenewswire.com) ("energy private equity" OR "infrastructure fund" OR "energy transition fund" OR "energy-focused" OR "portfolio company" energy OR "final close" energy)'
     require_match: true
     publisher_from_feed: true
+    interval_minutes: 30
 
   - id: investors_news_gn
     name: Reuters
@@ -335,6 +338,7 @@ sources:
     query: '(site:reuters.com OR site:bloomberg.com OR site:wsj.com OR site:ft.com) ("private equity" OR "infrastructure fund" OR "hedge fund" OR "activist") (energy OR oil OR gas OR power OR utility OR mining OR LNG OR pipeline)'
     require_match: true
     publisher_from_feed: true
+    interval_minutes: 30
 
   # Canada Newswire (newswire.ca): PR Newswire's Canadian site. Many TSX-listed energy and
   # mining companies publish here only. Same platform as PR Newswire, so the same feed layout.
@@ -441,6 +445,7 @@ sources:
     type: google_news
     query: 'site:bloomberg.com (oil OR gas OR LNG OR power OR utility OR solar OR nuclear OR mining OR copper OR gold)'
     require_match: true
+    interval_minutes: 30
 
   - id: wsj_markets
     name: WSJ
@@ -462,6 +467,7 @@ sources:
     type: google_news
     query: 'site:wsj.com (oil OR gas OR LNG OR power OR utility OR solar OR nuclear OR mining OR energy)'
     require_match: true
+    interval_minutes: 30
 
   - id: ft_energy
     name: Financial Times
@@ -484,6 +490,7 @@ sources:
     type: google_news
     query: 'site:ft.com (oil OR gas OR LNG OR power OR utility OR renewables OR nuclear OR mining OR energy)'
     require_match: true
+    interval_minutes: 30
 
   # Chapter 11 filing alerts and case summaries (all industries; only energy/mining-related cases are kept)
   - id: bondoro
@@ -515,6 +522,7 @@ sources:
     query: 'site:hartenergy.com'
     require_match: false
     default_sector: oil_gas/upstream
+    interval_minutes: 30
 
   # Yahoo Finance: its general news feeds were shut down in Oct 2026; per-ticker headline feeds still work.
   # Each feed returns ~20 recent stories for the listed tickers — edit the symbols to match your coverage.
@@ -556,6 +564,7 @@ sources:
     type: google_news
     query: 'site:finance.yahoo.com (oil OR gas OR LNG OR utility OR power OR solar OR nuclear OR mining OR copper OR gold)'
     require_match: true
+    interval_minutes: 30
 
   # TechCrunch: energy tech, climate tech, fusion, batteries, startup funding
   - id: techcrunch_climate
@@ -603,6 +612,7 @@ sources:
     type: google_news
     query: 'site:cnbc.com (oil OR gas OR LNG OR OPEC OR utility OR power OR solar OR nuclear OR mining OR copper OR gold)'
     require_match: true
+    interval_minutes: 30
 
   # Forbes has no working public energy feed → Google News
   - id: forbes_energy_gn
@@ -611,6 +621,7 @@ sources:
     type: google_news
     query: 'site:forbes.com (oil OR gas OR LNG OR utility OR "power grid" OR solar OR nuclear OR mining OR "energy transition")'
     require_match: true
+    interval_minutes: 30
 
   # Barron's old feeds stopped working in 2019 → Google News
   - id: barrons_energy_gn
@@ -619,6 +630,7 @@ sources:
     type: google_news
     query: 'site:barrons.com (oil OR gas OR LNG OR utility OR power OR solar OR nuclear OR mining OR copper OR gold OR energy)'
     require_match: true
+    interval_minutes: 30
 
   - id: economist_business
     name: The Economist
@@ -650,6 +662,7 @@ sources:
     query: '(oil OR gas OR LNG OR pipeline OR utility OR "power plant" OR solar OR wind OR nuclear OR mining OR lithium OR uranium) (acquire OR acquisition OR merger OR "to buy" OR stake OR IPO OR "share offering" OR "notes offering" OR bankruptcy OR "Chapter 11")'
     require_match: true
     publisher_from_feed: true
+    interval_minutes: 30
 
   - id: gnews_energy_earnings
     name: Google News
@@ -658,6 +671,202 @@ sources:
     query: '(oil OR gas OR LNG OR utility OR power OR solar OR nuclear OR mining OR copper OR gold) ("quarterly results" OR "quarter results" OR earnings OR guidance OR "profit")'
     require_match: true
     publisher_from_feed: true
+    interval_minutes: 30
+
+  # ───────────── Regional coverage (searches run hourly to keep Google News happy) ─────────────
+  # UK & Ireland: RNS regulatory announcements have no free public feed → Investegate / LSE / Proactive via Google News
+  - id: uk_rns_energy_gn
+    name: UK RNS (Investegate)
+    group: "Regional: UK & Europe"
+    type: google_news
+    query: '(site:investegate.co.uk OR site:londonstockexchange.com) (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen)'
+    require_match: true
+    interval_minutes: 60
+
+  - id: uk_rns_mining_gn
+    name: UK RNS (Investegate)
+    group: "Regional: UK & Europe"
+    type: google_news
+    query: '(site:investegate.co.uk OR site:londonstockexchange.com) (mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling)'
+    require_match: true
+    interval_minutes: 60
+
+  - id: uk_proactive_gn
+    name: Proactive Investors
+    group: "Regional: UK & Europe"
+    type: google_news
+    query: '(site:proactiveinvestors.co.uk OR site:proactiveinvestors.com) (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen OR mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling)'
+    require_match: true
+    interval_minutes: 60
+
+  # Europe & Nordics: Cision News, MFN (Nordic exchange filings), Oslo NewsWeb
+  - id: eu_cision_gn
+    name: Cision News
+    group: "Regional: UK & Europe"
+    type: google_news
+    query: 'site:news.cision.com (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen OR mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling)'
+    require_match: true
+    interval_minutes: 60
+
+  - id: eu_mfn_gn
+    name: MFN (Nordics)
+    group: "Regional: UK & Europe"
+    type: google_news
+    query: '(site:mfn.se OR site:newsweb.oslobors.no) (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen OR mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling)'
+    require_match: true
+    interval_minutes: 60
+
+  # Australia: ASX announcements have no free public feed → Market Index / Stockhead / Proactive AU via Google News
+  - id: au_asx_mining_gn
+    name: ASX Announcements
+    group: "Regional: Asia-Pacific"
+    type: google_news
+    query: '(site:marketindex.com.au OR site:stockhead.com.au OR site:proactiveinvestors.com.au) (mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling)'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  - id: au_asx_energy_gn
+    name: ASX Announcements
+    group: "Regional: Asia-Pacific"
+    type: google_news
+    query: '(site:marketindex.com.au OR site:stockhead.com.au OR site:proactiveinvestors.com.au) (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen)'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  - id: au_asx_query_gn
+    name: ASX Announcements
+    group: "Regional: Asia-Pacific"
+    type: google_news
+    query: '"ASX" (mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling OR LNG OR oil OR gas) (acquisition OR placement OR "capital raising" OR results OR "takeover")'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  # Asia
+  - id: asia_nikkei_gn
+    name: Nikkei Asia
+    group: "Regional: Asia-Pacific"
+    type: google_news
+    query: 'site:asia.nikkei.com (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen OR mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling)'
+    require_match: true
+    interval_minutes: 60
+
+  - id: asia_india_gn
+    name: Economic Times (India)
+    group: "Regional: Asia-Pacific"
+    type: google_news
+    query: 'site:economictimes.indiatimes.com (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen)'
+    require_match: true
+    interval_minutes: 60
+
+  - id: asia_sea_gn
+    name: Business Times (Singapore)
+    group: "Regional: Asia-Pacific"
+    type: google_news
+    query: '(site:businesstimes.com.sg OR site:theedgemalaysia.com) (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen)'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  - id: asia_scmp_gn
+    name: South China Morning Post
+    group: "Regional: Asia-Pacific"
+    type: google_news
+    query: 'site:scmp.com/business (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen)'
+    require_match: true
+    interval_minutes: 60
+
+  # Latin America
+  - id: latam_bnamericas_gn
+    name: BNamericas
+    group: "Regional: Latin America"
+    type: google_news
+    query: 'site:bnamericas.com (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen OR mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling)'
+    require_match: true
+    interval_minutes: 60
+
+  - id: latam_deals_gn
+    name: Google News
+    group: "Regional: Latin America"
+    type: google_news
+    query: '(Brazil OR Mexico OR Argentina OR Chile OR Peru OR Colombia OR Guyana) (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen OR mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling) (acquisition OR merger OR stake OR bond OR IPO OR auction)'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  # Middle East & Africa
+  - id: mea_zawya_gn
+    name: Zawya
+    group: "Regional: Middle East & Africa"
+    type: google_news
+    query: 'site:zawya.com (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen OR mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling)'
+    require_match: true
+    interval_minutes: 60
+
+  - id: mea_africa_gn
+    name: Mining Weekly
+    group: "Regional: Middle East & Africa"
+    type: google_news
+    query: '(site:miningweekly.com OR site:engineeringnews.co.za) (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen OR mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling)'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  - id: mea_deals_gn
+    name: Google News
+    group: "Regional: Middle East & Africa"
+    type: google_news
+    query: '(Saudi OR UAE OR Qatar OR Oman OR Egypt OR Nigeria OR "South Africa" OR Namibia OR Mozambique) (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen OR mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling) (acquisition OR stake OR bond OR IPO OR deal)'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  # Global trade press
+  - id: trade_mining_tech
+    name: Mining Technology
+    group: Trade Press
+    type: rss
+    url: https://www.mining-technology.com/feed/
+    require_match: false
+    default_sector: mining/mining_general
+    interval_minutes: 30
+
+  - id: trade_im_mining
+    name: International Mining
+    group: Trade Press
+    type: rss
+    url: https://im-mining.com/feed/
+    require_match: false
+    default_sector: mining/mining_general
+    interval_minutes: 30
+
+  - id: trade_utility_dive
+    name: Utility Dive
+    group: Trade Press
+    type: rss
+    url: https://www.utilitydive.com/feeds/news/
+    require_match: false
+    default_sector: power/utilities
+    interval_minutes: 30
+
+  - id: trade_rigzone_gn
+    name: Rigzone
+    group: Trade Press
+    type: google_news
+    query: 'site:rigzone.com'
+    require_match: true
+    interval_minutes: 60
+
+  - id: trade_offshore_gn
+    name: Offshore Energy
+    group: Trade Press
+    type: google_news
+    query: '(site:offshore-energy.biz OR site:upstreamonline.com OR site:energyvoice.com)'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
 
   # ───────────── Company investor relations (examples — enable or copy) ─────────────
   # Most IR sites (Q4, Notified, GCS) publish an RSS feed — look for an "RSS" or
