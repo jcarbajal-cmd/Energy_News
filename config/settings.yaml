@@ -3,7 +3,8 @@ retention_days: 30        # headlines older than this are deleted on every run
 max_items: 25000          # hard cap on stored headlines (newest kept)
 summary_chars: 240        # summary text kept per headline (used for search)
 request_timeout: 25       # seconds per feed request
-workers: 8                # feeds fetched in parallel
+workers: 8                # feeds fetched in parallel (Google News requests are always one at a time)
+max_slow_per_run: 8       # most hourly/30-min sources fetched in one run, so they don't all fire together
 english_only: true        # drop headlines written in other languages (false to keep all)
 
 # Google News search feeds (used for Reuters, Business Wire and supplements)

@@ -832,6 +832,16 @@ sources:
     require_match: false
     default_sector: mining/mining_general
     interval_minutes: 30
+    enabled: false    # mining-technology.com blocks GitHub servers (403); covered by trade_mining_tech_gn
+
+  - id: trade_mining_tech_gn
+    name: Mining Technology
+    group: Trade Press
+    type: google_news
+    query: 'site:mining-technology.com'
+    require_match: false
+    default_sector: mining/mining_general
+    interval_minutes: 60
 
   - id: trade_im_mining
     name: International Mining
