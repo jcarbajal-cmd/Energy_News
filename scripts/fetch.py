@@ -551,8 +551,7 @@ def main() -> int:
             src = src_by_id.get(c["source"], {})
             sectors, subs, topics, subtopics = clf.classify(c["title"], c.get("summary", ""))
             via_learned = clf.last_learned
-            broad_wire = (src.get("group") == "Press Release Wire" and src.get("require_match", True)
-                          and not src.get("energy_feed"))
+            broad_wire = src.get("group") == "Press Release Wire" and src.get("require_match", True)
             if broad_wire and subs and c.get("summary"):
                 # From broad feeds, one generic word in the summary ("Gold Pickup Sale") is not enough:
                 # keyword rules must hit the headline; the summary may only add a named company or ticker.
