@@ -120,7 +120,7 @@ sectors:
       - id: general
         name: General Energy
         keywords: [energy]
-        exclude: [energy drink*, energy bar*, energy level*, high energy, low energy, positive energy]
+        exclude: [energy drink*, energy bar*, energy level*, high energy, low energy, positive energy, energy regulation, cellular energy, cell energy, brain energy, energy metabolism, mitochondrial energy, energy boost*, boost energy, energy balance, energy expenditure, natural energy, mental energy, physical energy, sustained energy, energy and focus, energy healing]
 
   - id: investors
     name: Energy Investors & Funds

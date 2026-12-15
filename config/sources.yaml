@@ -31,7 +31,6 @@ sources:
     url: https://www.prnewswire.com/rss/energy-latest-news/energy-latest-news-list.rss
     require_match: true
     energy_feed: true     # wire's energy category: still needs an energy match, but teaches the learner
-    default_sector: transition/general
 
   - id: prn_utilities
     name: PR Newswire
@@ -426,7 +425,6 @@ sources:
     url: https://www.newswire.ca/rss/energy-latest-news/energy-latest-news-list.rss
     require_match: true
     energy_feed: true     # wire's energy category: still needs an energy match, but teaches the learner
-    default_sector: transition/general
 
   - id: cnw_all
     name: Canada Newswire
