@@ -81,6 +81,19 @@ exclude_patterns:
   - "opens \\d[\\d,]*(?:st|nd|rd|th) (?:store|location|restaurant)"
   - "grand opening"
   - "ribbon[- ]cutting"
+  # sports / streaming spam pages (e.g. "[[CBS^Sports]] Team A vs Team B Live Broadcast")
+  - "\\[\\["
+  - "live broadcast"
+  - "watch (?:live|online|free|full)"
+  - "live stream(?:ing)? (?:free|online|hd)"
+  - "\\bfree (?:live|online) stream"
+  - "\\bvs\\.? .{1,40}\\b(?:live|stream|full match|highlights)\\b"
+  # website boilerplate pages picked up from company-site searches
+  - "cookie (?:policy|notice|settings|preferences)"
+  - "privacy (?:policy|notice|statement)"
+  - "terms (?:of use|and conditions|of service)"
+  - "^(?:contact us|sitemap|site map|careers|job search|login|sign in)\\b"
+  - "accessibility statement"
   # clearly non-energy release types (biotech/pharma, legal "nuclear verdicts", etc.)
   - "immunotherapy"
   - "gene therapy"

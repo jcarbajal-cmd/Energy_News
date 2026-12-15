@@ -949,8 +949,7 @@ sources:
     type: google_news
     query: 'site:bp.com'
     window: 1d
-    require_match: false
-    default_sector: oil_gas/upstream
+    require_match: true      # spam pages are hosted on the domain too; keep only real energy / company news
     interval_minutes: 30
 
   - id: shell_newsroom_gn
@@ -959,8 +958,7 @@ sources:
     type: google_news
     query: 'site:shell.com'
     window: 1d
-    require_match: false
-    default_sector: oil_gas/upstream
+    require_match: true      # spam pages are hosted on the domain too; keep only real energy / company news
     interval_minutes: 30
 
   - id: uk_proactive_gn
