@@ -12,7 +12,8 @@
 #                 false = keep everything (use for feeds that are already energy-only)
 #   default_sector   sub-sector applied when nothing more specific matches, e.g. mining/precious
 #   enabled       false to pause a source without deleting it
-#   interval_minutes  optional: fetch this source at most this often (e.g. 60 = hourly) to reduce load
+#   interval_minutes  optional: fetch this source at most this often (e.g. 60 = hourly) to reduce load.
+#                 All Google News searches have one (15/30/60), so runs every 5 minutes don't overload Google.
 #   publisher_from_feed  optional (google_news): show the actual outlet of each result as its source
 #
 # The app's "Sources" panel shows whether every feed worked on the last run.
@@ -188,6 +189,7 @@ sources:
     type: google_news
     query: 'site:globenewswire.com (oil OR gas OR LNG OR pipeline OR refinery OR midstream OR drilling OR offshore)'
     require_match: true
+    interval_minutes: 15
 
   - id: gnw_power_gn
     name: GlobeNewswire
@@ -195,6 +197,7 @@ sources:
     type: google_news
     query: 'site:globenewswire.com (utility OR utilities OR solar OR wind OR nuclear OR hydro OR "power plant" OR "energy storage" OR renewable)'
     require_match: true
+    interval_minutes: 15
 
   - id: gnw_mining_gn
     name: GlobeNewswire
@@ -202,6 +205,7 @@ sources:
     type: google_news
     query: 'site:globenewswire.com (mining OR gold OR silver OR copper OR lithium OR uranium OR "rare earth" OR drilling results)'
     require_match: true
+    interval_minutes: 15
 
   - id: gnw_deals_gn
     name: GlobeNewswire
@@ -209,6 +213,7 @@ sources:
     type: google_news
     query: 'site:globenewswire.com (energy OR oil OR gas OR power OR mining) (acquisition OR merger OR offering OR notes OR financing OR results)'
     require_match: true
+    interval_minutes: 15
 
   # ACCESS Newswire (formerly Accesswire) has no public RSS feed, so its releases come
   # through Google News searches pinned to its domains. Strong on junior mining and small caps.
@@ -218,6 +223,7 @@ sources:
     type: google_news
     query: '(site:accessnewswire.com OR site:accesswire.com) (oil OR gas OR LNG OR pipeline OR refinery OR drilling OR offshore)'
     require_match: true
+    interval_minutes: 15
 
   - id: access_power_gn
     name: ACCESS Newswire
@@ -225,6 +231,7 @@ sources:
     type: google_news
     query: '(site:accessnewswire.com OR site:accesswire.com) (utility OR solar OR wind OR nuclear OR hydro OR "energy storage" OR renewable OR hydrogen)'
     require_match: true
+    interval_minutes: 15
 
   - id: access_mining_gn
     name: ACCESS Newswire
@@ -232,6 +239,7 @@ sources:
     type: google_news
     query: '(site:accessnewswire.com OR site:accesswire.com) (mining OR gold OR silver OR copper OR lithium OR uranium OR "rare earth" OR drilling)'
     require_match: true
+    interval_minutes: 15
 
   - id: access_deals_gn
     name: ACCESS Newswire
@@ -239,6 +247,7 @@ sources:
     type: google_news
     query: '(site:accessnewswire.com OR site:accesswire.com) (energy OR oil OR gas OR mining OR metals) (acquisition OR merger OR "private placement" OR offering OR financing OR results)'
     require_match: true
+    interval_minutes: 15
 
   # ACCESS Newswire has no RSS feed; the collector reads its industry newsroom pages directly.
   - id: accessnewswire_energy
@@ -287,6 +296,7 @@ sources:
     type: google_news
     query: 'site:accessnewswire.com (oil OR gas OR energy OR power OR utility OR solar OR nuclear OR mining OR gold OR lithium OR uranium)'
     require_match: true
+    interval_minutes: 15
 
   # Business Wire energy newsroom: every release Business Wire tags "Energy", even when the
   # headline has no energy words (e.g. "EIG to Be Acquired by HRTG").
@@ -312,6 +322,7 @@ sources:
     type: google_news
     query: 'site:businesswire.com (acquire OR acquisition OR merger OR "to be acquired" OR divestiture OR "joint venture" OR offering OR "senior notes" OR "private placement" OR "credit facility")'
     require_match: true
+    interval_minutes: 15
 
   # Energy investors (PE, infrastructure, credit funds) across the press-release wires
   - id: investors_wires_gn
@@ -321,6 +332,7 @@ sources:
     query: '(site:businesswire.com OR site:prnewswire.com OR site:globenewswire.com) ("EIG" OR "Quantum Capital" OR EnCap OR "NGP" OR "Kayne Anderson" OR Riverstone OR ArcLight OR "Energy Capital Partners" OR Carnelian OR "Pearl Energy" OR "Lime Rock" OR "First Reserve" OR Stonepeak OR "Global Infrastructure Partners")'
     require_match: true
     publisher_from_feed: true
+    interval_minutes: 15
 
   - id: investors_themes_gn
     name: Business Wire
@@ -363,6 +375,7 @@ sources:
     type: google_news
     query: 'site:newswire.ca (oil OR gas OR LNG OR pipeline OR energy OR utility OR power OR solar OR wind OR nuclear OR hydro)'
     require_match: true
+    interval_minutes: 15
 
   - id: cnw_mining_gn
     name: Canada Newswire
@@ -370,6 +383,7 @@ sources:
     type: google_news
     query: 'site:newswire.ca (mining OR gold OR silver OR copper OR lithium OR uranium OR "rare earth" OR drilling OR TSX)'
     require_match: true
+    interval_minutes: 15
 
   - id: cnw_deals_gn
     name: Canada Newswire
@@ -388,6 +402,7 @@ sources:
     type: google_news
     query: 'site:businesswire.com (oil OR gas OR LNG OR pipeline OR refinery OR midstream OR drilling OR offshore)'
     require_match: true
+    interval_minutes: 15
 
   - id: bw_power
     name: Business Wire
@@ -395,6 +410,7 @@ sources:
     type: google_news
     query: 'site:businesswire.com (utility OR utilities OR solar OR wind OR nuclear OR hydro OR "power plant" OR "energy storage" OR renewable)'
     require_match: true
+    interval_minutes: 15
 
   - id: bw_mining
     name: Business Wire
@@ -402,6 +418,7 @@ sources:
     type: google_news
     query: 'site:businesswire.com (mining OR gold OR silver OR copper OR lithium OR uranium OR "rare earth")'
     require_match: true
+    interval_minutes: 15
 
   # ───────────── News outlets ─────────────
   - id: reuters_energy
@@ -410,6 +427,7 @@ sources:
     type: google_news
     query: 'site:reuters.com (oil OR gas OR LNG OR OPEC OR refinery OR pipeline OR shale OR drilling)'
     require_match: true
+    interval_minutes: 15
 
   - id: reuters_power
     name: Reuters
@@ -417,6 +435,7 @@ sources:
     type: google_news
     query: 'site:reuters.com (utility OR power OR electricity OR solar OR wind OR nuclear OR renewable OR grid)'
     require_match: true
+    interval_minutes: 15
 
   - id: reuters_mining
     name: Reuters
@@ -424,6 +443,7 @@ sources:
     type: google_news
     query: 'site:reuters.com (mining OR miner OR gold OR copper OR lithium OR uranium OR "rare earths" OR nickel)'
     require_match: true
+    interval_minutes: 15
 
   - id: reuters_deals
     name: Reuters
@@ -431,6 +451,7 @@ sources:
     type: google_news
     query: 'site:reuters.com (energy OR oil OR power OR mining) (acquire OR merger OR deal OR IPO OR bonds OR earnings)'
     require_match: true
+    interval_minutes: 15
 
   - id: bloomberg_markets
     name: Bloomberg
