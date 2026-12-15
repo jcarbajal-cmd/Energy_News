@@ -336,6 +336,44 @@ sources:
     require_match: true
     publisher_from_feed: true
 
+  # Canada Newswire (newswire.ca): PR Newswire's Canadian site. Many TSX-listed energy and
+  # mining companies publish here only. Same platform as PR Newswire, so the same feed layout.
+  - id: cnw_energy
+    name: Canada Newswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.newswire.ca/rss/energy-latest-news/energy-latest-news-list.rss
+    require_match: false
+    default_sector: transition/general
+
+  - id: cnw_all
+    name: Canada Newswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.newswire.ca/rss/news-releases-list.rss
+    require_match: true
+
+  - id: cnw_energy_gn
+    name: Canada Newswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:newswire.ca (oil OR gas OR LNG OR pipeline OR energy OR utility OR power OR solar OR wind OR nuclear OR hydro)'
+    require_match: true
+
+  - id: cnw_mining_gn
+    name: Canada Newswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:newswire.ca (mining OR gold OR silver OR copper OR lithium OR uranium OR "rare earth" OR drilling OR TSX)'
+    require_match: true
+
+  - id: cnw_deals_gn
+    name: Canada Newswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:newswire.ca (acquire OR acquisition OR arrangement OR merger OR debentures OR notes OR "bought deal" OR "private placement" OR dividend OR results)'
+    require_match: true
+
   # Business Wire's own RSS links are per-account; Google News pinned to businesswire.com
   # gives the same releases. If you create official Business Wire feeds, add them as type: rss.
     enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
