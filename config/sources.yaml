@@ -342,6 +342,25 @@ sources:
     require_match: true
     publisher_from_feed: true
     interval_minutes: 30
+    enabled: false    # query too complex: Google News kept rate-limiting it (429); split into the two below
+
+  - id: investors_funds_gn
+    name: Business Wire
+    group: Press Release Wire
+    type: google_news
+    query: '(site:businesswire.com OR site:prnewswire.com OR site:globenewswire.com) ("infrastructure fund" OR "energy transition fund" OR "energy private equity")'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 30
+
+  - id: investors_closes_gn
+    name: Business Wire
+    group: Press Release Wire
+    type: google_news
+    query: '(site:businesswire.com OR site:prnewswire.com OR site:globenewswire.com) ("final close" OR "portfolio company") energy'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 30
 
   - id: investors_news_gn
     name: Reuters
