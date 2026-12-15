@@ -484,7 +484,10 @@ def main() -> int:
         except Exception:
             return float("inf")
     slow_due.sort(key=overdue, reverse=True)
-    to_fetch = fast + slow_due[: settings.get("max_slow_per_run", 8)]
+    if (os.environ.get("GN_WINDOW") or "").strip():   # manual backfill run: fetch everything once
+        to_fetch = list(sources)
+    else:
+        to_fetch = fast + slow_due[: settings.get("max_slow_per_run", 8)]
     skipped = [s for s in sources if s not in to_fetch]
     with ThreadPoolExecutor(max_workers=settings.get("workers", 8)) as pool:
         results = list(pool.map(lambda s: fetch_source(s, settings), to_fetch))
@@ -539,14 +542,17 @@ def main() -> int:
             sectors, subs, topics, subtopics = clf.classify(c["title"], c.get("summary", ""))
             via_learned = clf.last_learned
             via_rules = bool(subs) and not via_learned and subs != ["transition/general"]
+            require = src.get("require_match", True) or not src
+            # The bare word "energy" is too weak a signal from broad press-release feeds
+            # (e.g. "Energy Regulation in Human Brain Cells"); wires' own energy categories may use it.
+            if (require and subs == ["transition/general"] and src.get("group") == "Press Release Wire"
+                    and not src.get("energy_feed")):
+                subs = []
             if not subs:
-                ds = src.get("default_sector")
-                if ds:
-                    subs, sectors = [ds], [ds.split("/")[0]]
-                elif src.get("require_match", True) or not src:
+                if require:          # needs a real match: no fallback sector
                     continue
-                else:
-                    subs, sectors = ["transition/general"], ["transition"]
+                ds = src.get("default_sector") or "transition/general"
+                subs, sectors = [ds], [ds.split("/")[0]]
             c.update(sectors=sectors, subsectors=subs, topics=topics, subtopics=subtopics,
                      tickers=tickers(c["title"] + " " + c.get("summary", "")))
             if via_learned:
