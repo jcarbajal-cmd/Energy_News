@@ -4,7 +4,7 @@ max_items: 25000          # hard cap on stored headlines (newest kept)
 summary_chars: 240        # summary text kept per headline (used for search)
 request_timeout: 25       # seconds per feed request
 workers: 8                # feeds fetched in parallel (Google News requests are always one at a time)
-max_slow_per_run: 16      # most scheduled (15/30/60-min) sources fetched in one run, so they don't all fire together
+max_slow_per_run: 18      # most scheduled (15/30/60-min) sources fetched in one run, so they don't all fire together
 english_only: true        # drop headlines written in other languages (false to keep all)
 
 # Google News search feeds (used for Reuters, Business Wire and supplements)
@@ -51,6 +51,36 @@ exclude_patterns:
   - "loss recovery"
   - "law firm"
   - "\\b(?:rosen|pomerantz|levi & korsinsky|bragar eagel|kessler topaz|glancy prongay|faruqi|bronstein|robbins geller|kaplan fox|schall law|gainey mckenna|gross law|johnson fistel|halper sadeh|sbs law|portnoy law|block & leviton|hagens berman|bernstein liebhard|kirby mcinerney|howard g\\. smith|frank r\\. cruz|monteverde|ademi|edelson lechtzin|bleichmar fonti)\\b"
+  # awards and rankings (not business news); "awarded a contract" is not affected
+  - "\\b(?:wins?|won|earns?|receives?|received|named|honou?red|recogni[sz]ed|takes? home|garners?|clinches|secures?)\\b.{0,80}\\bawards?\\b"
+  - "\\bawards?\\s+(?:winner|finalist|honoree|recipient|program|gala|ceremony)"
+  - "excellence awards"
+  - "best places to work"
+  - "top workplaces"
+  - "great place to work"
+  - "most admired"
+  - "\\bnamed (?:one of|to (?:the )?(?:\\w+ ){0,4}list)"
+  # consumer, holiday and community PR
+  - "holiday (?:savings|sale|deals|gift|meal|safety|lights)"
+  - "this holiday season"
+  - "gift guide"
+  - "black friday"
+  - "cyber monday"
+  - "giving tuesday"
+  - "urges (?:families|parents|residents|consumers|the public) to"
+  - "(?:electrical|home|winter|holiday|fire) safety (?:tips|this|in play)"
+  - "safety tips"
+  - "\\btips (?:for|to)\\b"
+  - "food (?:drive|bank)"
+  - "toy drive"
+  - "\\bdonat(?:es|ed|ion)\\b"
+  - "scholarship"
+  - "\\bvolunteer"
+  - "\\bcharit(?:y|able)\\b"
+  - "fundrais"
+  - "opens \\d[\\d,]*(?:st|nd|rd|th) (?:store|location|restaurant)"
+  - "grand opening"
+  - "ribbon[- ]cutting"
   # clearly non-energy release types (biotech/pharma, legal "nuclear verdicts", etc.)
   - "immunotherapy"
   - "gene therapy"

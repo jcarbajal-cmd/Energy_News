@@ -892,6 +892,57 @@ sources:
     interval_minutes: 60
 
   # Company newsrooms (everything they publish is relevant)
+  # ── Company newsrooms (news published only on the company's own website, e.g. Ørsted) ──
+  - id: newsrooms_eu_power_gn
+    name: Company newsrooms
+    group: Company IR
+    type: google_news
+    query: '(site:orsted.com OR site:rwe.com OR site:iberdrola.com OR site:enel.com OR site:engie.com OR site:edf.fr OR site:eon.com OR site:vattenfall.com OR site:fortum.com OR site:statkraft.com OR site:edp.com OR site:sse.com OR site:centrica.com OR site:nationalgrid.com)'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 30
+
+  - id: newsrooms_oil_majors_gn
+    name: Company newsrooms
+    group: Company IR
+    type: google_news
+    query: '(site:equinor.com OR site:totalenergies.com OR site:eni.com OR site:repsol.com OR site:galp.com OR site:omv.com OR site:akerbp.com OR site:aramco.com OR site:adnoc.ae OR site:petrobras.com.br OR site:woodside.com OR site:santos.com OR site:exxonmobil.com OR site:chevron.com)'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 30
+
+  - id: newsrooms_equipment_gn
+    name: Company newsrooms
+    group: Company IR
+    type: google_news
+    query: '(site:vestas.com OR site:siemens-energy.com OR site:gevernova.com OR site:siemensgamesa.com OR site:nordex-online.com OR site:slb.com OR site:halliburton.com OR site:bakerhughes.com OR site:technipfmc.com OR site:nov.com OR site:hitachienergy.com OR site:westinghousenuclear.com)'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 30
+
+  - id: newsrooms_na_power_gn
+    name: Company newsrooms
+    group: Company IR
+    type: google_news
+    query: '(site:nexteraenergy.com OR site:duke-energy.com OR site:southerncompany.com OR site:dominionenergy.com OR site:aep.com OR site:exeloncorp.com OR site:constellationenergy.com OR site:vistracorp.com OR site:nrg.com OR site:xcelenergy.com OR site:entergy.com OR site:fortisinc.com)'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 30
+
+  - id: newsrooms_mining_gn
+    name: Company newsrooms
+    group: Company IR
+    type: google_news
+    query: '(site:bhp.com OR site:riotinto.com OR site:glencore.com OR site:angloamerican.com OR site:vale.com OR site:fcx.com OR site:newmont.com OR site:barrick.com OR site:agnicoeagle.com OR site:teck.com OR site:cameco.com OR site:albemarle.com OR site:fmgl.com.au OR site:south32.net)'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 30
+
   - id: bp_newsroom_gn
     name: bp
     group: Company IR
