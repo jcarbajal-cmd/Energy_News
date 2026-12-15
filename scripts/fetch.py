@@ -311,7 +311,7 @@ def google_news_url(src: dict, settings: dict) -> str:
     g = settings.get("google_news", {})
     q = src["query"]
     # GN_WINDOW (e.g. "30d") is set by the "backfill" option of a manual run
-    window = (os.environ.get("GN_WINDOW") or "").strip() or g.get("window")
+    window = (os.environ.get("GN_WINDOW") or "").strip() or src.get("window") or g.get("window")
     if window:
         q += f" when:{window}"
     params = {"q": q, "hl": g.get("hl", "en-US"), "gl": g.get("gl", "US"), "ceid": g.get("ceid", "US:en")}
@@ -555,11 +555,12 @@ def main() -> int:
                 c.pop("learned", None)
             # Learn from fresh press releases that are clearly energy/mining: matched a rule, or came
             # from an energy-category feed (require_match: false).
-            if (c["_fresh"] and src.get("group") in LEARN_GROUPS
-                    and (via_rules or not src.get("require_match", True))):
-                learnable.append((c, subs[0]))
+            teaches = (c["_fresh"] and src.get("group") in LEARN_GROUPS
+                       and (via_rules or not src.get("require_match", True) or src.get("energy_feed")))
             tk = title_key(c["title"])
             existing = by_id.get(c["id"]) or by_title.get(tk)
+            if teaches and not existing:   # only releases that are new this run (feeds re-list old ones)
+                learnable.append((c, subs[0], not via_rules))   # weak evidence when no specific rule matched
             if existing:
                 existing["first_seen"] = min(existing["first_seen"], c["first_seen"])
                 if (src.get("type") != "google_news"
@@ -583,8 +584,8 @@ def main() -> int:
             for c in candidates:
                 if c.get("group") in LEARN_GROUPS and c.get("subsectors") and not c.get("learned"):
                     learned.learn(c["title"], c.get("summary", ""), c["subsectors"][0], c["first_seen"])
-        for c, sub in learnable:
-            learned_new += learned.learn(c["title"], c.get("summary", ""), sub, now_iso)
+        for c, sub, weak in learnable:
+            learned_new += learned.learn(c["title"], c.get("summary", ""), sub, now_iso, require_energy_name=weak)
         learned.prune(now_iso, settings.get("learned_keep_days", 365))
         if learned.changed:
             learned.refresh()

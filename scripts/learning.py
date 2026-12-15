@@ -41,7 +41,9 @@ PRESS_VERBS = (r"(?:Announces|Announce|Reports|Report|Declares|Provides|Complete
 GENERIC = {"the company", "company", "the corporation", "corporation", "shares", "common shares", "the fund",
            "the trust", "the partnership", "the issuer", "we", "our", "today", "investors", "shareholders"}
 BAD_WORDS = re.compile(r"\b(?:Law|LLP|Attorneys?|Lawyers?|Investor Alert|Shareholder|Class Action|"
-                       r"Rosen|Pomerantz|Levi|Faruqi|Bragar|Bronstein|Kessler|Glancy|Schall|Gainey|Investigation)\b", re.I)
+                       r"Rosen|Pomerantz|Levi|Faruqi|Bragar|Bronstein|Kessler|Glancy|Schall|Gainey|Investigation|"
+                       r"Kaplan Fox|Robbins|Hagens Berman|Bernstein|Block & Leviton|Kirby McInerney|Portnoy|"
+                       r"Johnson Fistel|Howard G\. Smith|Frank R\. Cruz|Gross Law|Halper Sadeh|Monteverde)\b", re.I)
 
 
 def clean_name(raw: str) -> str | None:
@@ -50,6 +52,11 @@ def clean_name(raw: str) -> str | None:
     # keep only the last clause before the parenthesis (drop datelines, "today", "and", etc.)
     s = re.split(r"\s[-–—]{1,2}\s|--|\.\s|;\s", s)[-1]
     s = re.sub(r"^(?:today|and|by|from|with|that|of|for|as|said|announced that|announces that|the)\s+", "", s, flags=re.I)
+    # "[Law firm] Alerts X", "to Acquire X", "Agrees to Acquire X": keep what follows the verb
+    s = re.split(r"\b(?:Alerts?|Reminds?|Encourages?|Notifies|Investigat\w*|Announces|Acquires?|Acquisition of|"
+                 r"Completes?|Agrees?|Merge[sd]? with|Combine[sd]? with|Invests? in|Partners? with|Shareholders of|"
+                 r"Investors (?:of|in))\s+", s)[-1]
+    s = re.sub(r"[’']s$", "", s.strip())          # possessive: "Expion Energy's" -> "Expion Energy"
     s = re.sub(r"^\W+|\W+$", "", s)
     s = re.sub(r"\s+", " ", s)
     for _ in range(2):
@@ -87,7 +94,31 @@ class Learned:
             except Exception:
                 self.data = {}
         self.changed = False
+        self._reclean()
         self._compile()
+
+    def _reclean(self):
+        fixed = {}
+        for key, e in self.data.items():
+            name = clean_name(e.get("name", ""))
+            if not name or name.lower() in self.block:
+                self.changed = True
+                continue
+            k = name.lower()
+            if k != key or name != e.get("name"):
+                self.changed = True
+            if k in fixed:   # merge duplicates
+                f = fixed[k]
+                f["tickers"] = sorted(set(f["tickers"]) | set(e.get("tickers", [])))
+                f["aliases"] = sorted(set(f["aliases"]) | set(e.get("aliases", [])))
+                for sub, v in e.get("votes", {}).items():
+                    f["votes"][sub] = f["votes"].get(sub, 0) + v
+                f["hits"] += e.get("hits", 0)
+                f["first_seen"] = min(f["first_seen"], e.get("first_seen", f["first_seen"]))
+                f["last_seen"] = max(f["last_seen"], e.get("last_seen", f["last_seen"]))
+            else:
+                fixed[k] = dict(e, name=name)
+        self.data = fixed
 
     # ── matching ──────────────────────────────────────────────
     def _best_sub(self, e: dict) -> str | None:
@@ -143,7 +174,12 @@ class Learned:
         return found
 
     # ── learning ──────────────────────────────────────────────
-    def learn(self, title: str, summary: str, subsector: str, when: str) -> int:
+    ENERGY_NAME = re.compile(r"\b(?:Energy|Energies|Oil|Gas|Petroleum|Petro\w*|Resources|Mining|Mines|Minerals|Metals|"
+                             r"Gold|Silver|Copper|Lithium|Uranium|Nickel|Cobalt|Graphite|Power|Solar|Wind|Hydro|Nuclear|"
+                             r"Renewables?|Exploration|Royalt(?:y|ies)|Pipelines?|Midstream|Drilling|LNG|Utilit(?:y|ies)|"
+                             r"Electric|Carbon|Hydrogen|Fuels?|Refining|Offshore|Battery|Batteries|Grid)\b", re.I)
+
+    def learn(self, title: str, summary: str, subsector: str, when: str, require_energy_name: bool = False) -> int:
         """Remember companies named as 'Name (EXCH: TICK)' in an energy release. Returns how many were new."""
         text = f"{summary} {title}"
         # drop parentheticals that are not tickers, e.g. ("Advantage" or the "Corporation")
@@ -157,6 +193,8 @@ class Learned:
             key = name.lower()
             if key in self.block:
                 continue
+            if require_energy_name and not self.ENERGY_NAME.search(name) and key not in self.data:
+                continue   # weak evidence (only the word "energy" matched): learn only energy-sounding names
             tks = [norm_ticker(ex, tk) for ex, tk in TICKER_RE.findall(m.group(0))]
             e = self.data.get(key)
             if not e:
