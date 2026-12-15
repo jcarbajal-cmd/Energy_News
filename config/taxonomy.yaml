@@ -13,7 +13,7 @@ sectors:
     subsectors:
       - id: upstream
         name: Upstream / E&P
-        keywords: [upstream, exploration and production, "e&p", oil producer, oilfield, oil field, shale, permian, bakken, eagle ford, marcellus, haynesville, utica, montney, delaware basin, midland basin, dj basin, anadarko basin, williston basin, uinta, gulf of mexico, gulf of america, north sea, guyana, vaca muerta, drilling program, rig count, offshore drilling, deepwater, crude oil, crude production, barrels per day, "boe/d", boepd, bopd, oil and gas, oil & gas, petroleum, opec, brent, wti, oil price*, oil sands, exploration well, appraisal well, upstream asset*, acreage, mineral and royalty, royalty interest*, new wells, horizontal wells, wells drilled, oil discovery, gas discovery, hydrocarbon discovery]
+        keywords: [upstream oil, upstream gas, upstream oil and gas, upstream assets, upstream asset, upstream business, upstream segment, upstream production, upstream portfolio, upstream operations, upstream operator, upstream company, upstream companies, upstream division, upstream unit, upstream m&a, upstream deal, upstream investment*, upstream spending, upstream capex, upstream sector, upstream project*, exploration and production, "e&p", oil producer, oilfield, oil field, shale, permian, bakken, eagle ford, marcellus, haynesville, utica, montney, delaware basin, midland basin, dj basin, anadarko basin, williston basin, uinta, gulf of mexico, gulf of america, north sea, guyana, vaca muerta, drilling program, rig count, offshore drilling, deepwater, crude oil, crude production, barrels per day, "boe/d", boepd, bopd, oil and gas, oil & gas, petroleum, opec, brent, wti, oil price*, oil sands, exploration well, appraisal well, upstream asset*, acreage, mineral and royalty, royalty interest*, new wells, horizontal wells, wells drilled, oil discovery, gas discovery, hydrocarbon discovery]
         exclude: [moving upstream, move upstream, moves upstream, shift upstream, shifting upstream]
       - id: midstream
         name: Midstream & Pipelines
@@ -24,7 +24,7 @@ sectors:
         keywords: [refiner*, citgo, crack spread*, refining margin*, petrochemical*, cracker, ethylene, propylene, polyethylene, gasoline, diesel, jet fuel, distillate*, renewable diesel, sustainable aviation fuel, saf]
       - id: downstream
         name: Downstream & Marketing
-        keywords: [downstream, fuel retail*, fuel station*, gas station*, service station*, convenience store*, fuel distribut*, lubricant*, fuel marketing, wholesale fuel, propane distribut*, heating oil]
+        keywords: [downstream business, downstream segment, downstream operations, downstream assets, downstream oil, downstream fuels, downstream unit, downstream division, downstream margins, downstream sector, downstream earnings, fuel retail*, fuel station*, gas station*, service station*, convenience store*, fuel distribut*, lubricant*, fuel marketing, wholesale fuel, propane distribut*, heating oil]
       - id: ofs
         name: Oilfield Services & Equipment
         keywords: [oilfield services, oil field services, oilfield equipment, drilling contractor, offshore driller, drillship*, jackup*, jack-up*, semisubmersible, frac, fracking, hydraulic fracturing, pressure pumping, well services, completion services, subsea, fleet status report, wireline, coiled tubing, proppant, oil country tubular, octg, seismic]
