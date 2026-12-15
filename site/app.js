@@ -238,11 +238,15 @@
     const dot = $("#statusDot"); dot.className = "";
     const stale = Date.now() - Date.parse(DATA.generated_at) > 3 * 36e5;
     if (STATUS) {
-      const bad = STATUS.sources.filter(s => !s.ok).length, tot = STATUS.sources.length;
+      const bad = STATUS.sources.filter(s => s.ok === false).length, tot = STATUS.sources.length;
       dot.classList.add(stale || bad > tot / 2 ? "bad" : bad ? "warn" : "ok");
       $("#statusSummary").textContent = `${tot - bad} of ${tot} feeds worked on the last run (${ago(STATUS.generated_at)}). Keeping ${DATA.retention_days} days · ${DATA.items.length.toLocaleString()} headlines stored.`;
-      $("#statusTable").innerHTML = `<table class="st"><thead><tr><th>Feed</th><th class="n">Fetched</th><th class="n">New</th><th>Last success</th></tr></thead><tbody>` +
-        STATUS.sources.map(s => `<tr><td><span class="pill" style="background:${s.ok ? "#22a35a" : "#d63b3b"}"></span><strong>${esc(s.name)}</strong> <span class="muted small">${esc(s.id)}</span>${s.error ? `<span class="err">${esc(s.error)}</span>` : ""}</td><td class="n">${s.fetched}</td><td class="n">${s.new}</td><td class="small">${s.last_success ? ago(s.last_success) : "never"}</td></tr>`).join("") + `</tbody></table>`;
+      const L = STATUS.learned;
+      const learnedHtml = L ? `<div class="learned"><strong>Self-learning watchlist:</strong> ${L.count.toLocaleString()} ${L.count === 1 ? "company" : "companies"} learned from energy press releases` +
+        `${L.new_this_run ? ` (${L.new_this_run} new on the last run)` : ""}; ${L.headlines_kept_by_learning} stored ${L.headlines_kept_by_learning === 1 ? "headline was" : "headlines were"} kept only because ${L.headlines_kept_by_learning === 1 ? "it names" : "they name"} a learned company.` +
+        (L.recent && L.recent.length ? `<div class="small muted">Recently learned: ${L.recent.slice(0, 10).map(e => esc(e.name) + (e.tickers && e.tickers[0] ? ` (${esc(e.tickers[0])})` : "")).join(", ")}</div>` : "") + `</div>` : "";
+      $("#statusTable").innerHTML = learnedHtml + `<table class="st"><thead><tr><th>Feed</th><th class="n">Fetched</th><th class="n">New</th><th>Last success</th></tr></thead><tbody>` +
+        STATUS.sources.map(s => `<tr><td><span class="pill" style="background:${s.ok ? "#22a35a" : "#d63b3b"}"></span><strong>${esc(s.name)}</strong> <span class="muted small">${esc(s.id)}${s.skipped ? " · checked on a slower schedule" : ""}</span>${s.error ? `<span class="err">${esc(s.error)}</span>` : ""}</td><td class="n">${s.fetched ?? 0}</td><td class="n">${s.skipped ? "–" : (s.new ?? 0)}</td><td class="small">${s.last_success ? ago(s.last_success) : "never"}</td></tr>`).join("") + `</tbody></table>`;
     } else dot.classList.add(stale ? "bad" : "ok");
   }
 

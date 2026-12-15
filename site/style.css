@@ -129,3 +129,5 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   .filterbtn{padding:0 12px}
 }
 @media (min-width:901px){ .filterbtn{display:none} .backdrop{display:none!important} }
+.learned{background:var(--surface-2);border-radius:8px;padding:8px 10px;margin:6px 0 10px;font-size:13px;line-height:1.45}
+.learned .small{margin-top:4px}
