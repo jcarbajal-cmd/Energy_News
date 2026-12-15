@@ -21,7 +21,7 @@ sectors:
         exclude: [sales pipeline, drug pipeline, product pipeline, deal pipeline, talent pipeline, clinical pipeline, data pipeline, development pipeline of drugs, pipeline report*, pipeline asset*, pipeline candidate*, pipeline program*, therapeutic pipeline, therapy pipeline, therapies pipeline, immunotherapy pipeline, oncology pipeline, biotech pipeline, r&d pipeline, research pipeline, pipeline drug*]
       - id: refining
         name: Refining & Petrochemicals
-        keywords: [refiner*, crack spread*, refining margin*, petrochemical*, cracker, ethylene, propylene, polyethylene, gasoline, diesel, jet fuel, distillate*, renewable diesel, sustainable aviation fuel, saf]
+        keywords: [refiner*, citgo, crack spread*, refining margin*, petrochemical*, cracker, ethylene, propylene, polyethylene, gasoline, diesel, jet fuel, distillate*, renewable diesel, sustainable aviation fuel, saf]
       - id: downstream
         name: Downstream & Marketing
         keywords: [downstream, fuel retail*, fuel station*, gas station*, service station*, convenience store*, fuel distribut*, lubricant*, fuel marketing, wholesale fuel, propane distribut*, heating oil]
@@ -77,7 +77,7 @@ sectors:
       - id: precious
         name: Precious Metals
         keywords: [gold, silver, platinum, palladium, rhodium, pgm, pgms, precious metal*, gold mine*, gold miner*, gold project, ounces, oz au, "g/t au", "g/t gold", bullion, streaming and royalty, royalty company]
-        exclude: [gold standard, gold medal, silver lining, gold card, gold status, silver medal, silver lake, platinum equity, gold coast, gold certification, gold certified, gold-certified, gold rating, gold award*, gold level, gold sponsor*, gold partner*, gold winner, well gold, leed gold, ecovadis gold, gold stevie, gold tier, silver award*, silver certification, silver sponsor*, platinum award*, platinum certification, platinum sponsor*, platinum partner*, platinum level]
+        exclude: [gold standard, gold medal, silver lining, gold card, gold status, silver medal, silver lake, platinum equity, gold coast, gold certification, gold certified, gold-certified, gold rating, gold award*, gold level, gold sponsor*, gold partner*, gold winner, well gold, leed gold, ecovadis gold, gold stevie, gold tier, silver award*, silver certification, silver sponsor*, platinum award*, platinum certification, platinum sponsor*, platinum partner*, platinum level, gold reserve, 're:(?:gold|silver|platinum|bronze)[\s-]+(?:level|certification|certified|award|status|tier|rating|medal|sponsor|partner|seal|winner|standard)\w*', parity certification, olympic gold, olympic silver, gold medal*, silver medal*, win gold, wins gold, winning gold, won gold, golden globe*, golden state]
       - id: base_metals
         name: Base Metals
         keywords: [copper, nickel, zinc, lead-zinc, aluminum, aluminium, bauxite, alumina, tin, molybdenum, base metal*, smelter*, smelting, concentrate*]
@@ -176,7 +176,7 @@ topics:
         keywords: [earnings, quarterly results, quarter results, financial results, operating results, first quarter, second quarter, third quarter, fourth quarter, full-year results, full year results, annual results, half-year results, interim results, q1, q2, q3, q4, 1q, 2q, 3q, 4q, 1h, 2h, net income, net loss, eps, ebitda, profit*, revenue*, beats estimates, misses estimates, quarterly profit]
       - id: guidance
         name: Guidance & Outlook
-        keywords: [guidance, outlook, forecast*, raises full-year, cuts full-year, production outlook, capital budget, capex plan, capital program, budget for 20*]
+        keywords: [guidance, outlook, raises forecast, cuts forecast, lowers forecast, profit forecast, earnings forecast, revenue forecast, production forecast, full-year forecast, annual forecast, forecast for 20*, beats forecast*, misses forecast*, raises full-year, cuts full-year, production outlook, capital budget, capex plan, capital program, budget for 20*]
       - id: calls
         name: Earnings Call / Date
         keywords: [conference call, earnings call, webcast, to report, will report, to release, release date, announces date, to announce]

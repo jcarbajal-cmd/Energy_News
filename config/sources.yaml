@@ -33,6 +33,43 @@ sources:
     energy_feed: true     # wire's energy category: still needs an energy match, but teaches the learner
     default_sector: transition/general
 
+  - id: prn_utilities
+    name: PR Newswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.prnewswire.com/rss/utilities-latest-news/utilities-latest-news-list.rss
+    require_match: true
+    energy_feed: true
+
+  # PR Newswire backup via Google News: catches releases that scroll off the feeds during the
+  # 8:00 a.m. ET burst, when dozens of releases go out at the same moment.
+  - id: prn_gas_oil_gn
+    name: PR Newswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:prnewswire.com ("natural gas" OR LNG OR oil OR crude OR pipeline OR midstream OR refinery OR drilling)'
+    window: 1d
+    require_match: true
+    interval_minutes: 15
+
+  - id: prn_power_gn
+    name: PR Newswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:prnewswire.com (utility OR utilities OR "power plant" OR electricity OR solar OR wind OR nuclear OR "energy storage" OR grid)'
+    window: 1d
+    require_match: true
+    interval_minutes: 15
+
+  - id: prn_mining_gn
+    name: PR Newswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:prnewswire.com (mining OR gold OR silver OR copper OR lithium OR uranium OR "rare earth" OR nickel)'
+    window: 1d
+    require_match: true
+    interval_minutes: 30
+
   - id: prn_heavy_industry
     name: PR Newswire
     group: Press Release Wire
@@ -834,6 +871,48 @@ sources:
     query: '(site:investegate.co.uk OR site:londonstockexchange.com) (mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling)'
     require_match: true
     interval_minutes: 60
+
+  # UK companies by name on RNS (bp, Shell, Harbour, ...): their announcements often have no energy words
+  - id: uk_rns_energy_names_gn
+    name: UK RNS (Investegate)
+    group: "Regional: UK & Europe"
+    type: google_news
+    query: '(site:investegate.co.uk OR site:londonstockexchange.com) ("bp p.l.c." OR "BP plc" OR "Shell plc" OR "Harbour Energy" OR Centrica OR "SSE plc" OR "National Grid" OR Serica OR EnQuest OR "Ithaca Energy" OR Tullow OR Energean OR Drax OR Kistos)'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 30
+
+  - id: uk_rns_mining_names_gn
+    name: UK RNS (Investegate)
+    group: "Regional: UK & Europe"
+    type: google_news
+    query: '(site:investegate.co.uk OR site:londonstockexchange.com) (Glencore OR "Anglo American" OR "Rio Tinto" OR Antofagasta OR Fresnillo OR "Endeavour Mining" OR Hochschild OR "Central Asia Metals" OR Kenmare OR "Pan African Resources")'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  # Company newsrooms (everything they publish is relevant)
+  - id: bp_newsroom_gn
+    name: bp
+    group: Company IR
+    type: google_news
+    query: 'site:bp.com'
+    window: 1d
+    require_match: false
+    default_sector: oil_gas/upstream
+    interval_minutes: 30
+
+  - id: shell_newsroom_gn
+    name: Shell
+    group: Company IR
+    type: google_news
+    query: 'site:shell.com'
+    window: 1d
+    require_match: false
+    default_sector: oil_gas/upstream
+    interval_minutes: 30
 
   - id: uk_proactive_gn
     name: Proactive Investors
