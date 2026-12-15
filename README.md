@@ -69,6 +69,30 @@ Edit `config/sources.yaml`. You can do this on github.com or in the GitHub mobil
 - **Reuters and Business Wire** have no open public RSS, so they come through Google News searches pinned to their domains (`site:reuters.com …`). The links go through Google News to the original article.
 - **Paywalls:** Bloomberg, WSJ, FT and NYT headlines link to the original article, so you need your own subscription to read the full story.
 
+## Regional coverage
+
+| Region | How it is covered |
+|---|---|
+| US | PR Newswire, Business Wire, GlobeNewswire, ACCESS Newswire; Reuters, Bloomberg, WSJ, FT, NYT, CNBC, Barron's, Forbes |
+| Canada | Canada Newswire (newswire.ca), GlobeNewswire |
+| UK & Europe | UK RNS via Investegate / LSE, Proactive Investors, Cision News, MFN (Nordics), Oslo NewsWeb |
+| Asia-Pacific | ASX announcements via Market Index / Stockhead / Proactive AU, Nikkei Asia, Economic Times, Business Times, SCMP |
+| Latin America | BNamericas, plus a Google News deals search |
+| Middle East & Africa | Zawya, Mining Weekly / Engineering News, plus a Google News deals search |
+| Global trade press | Mining Technology, International Mining, Utility Dive, Rigzone, Offshore Energy / Upstream / Energy Voice |
+
+RNS, ASX and Nordic exchange filings have no free public feeds, so they come through Google News searches pinned to the sites that republish them. Regional searches run hourly (`interval_minutes: 60`) and secondary outlet searches every 30 minutes, to keep the number of Google News requests per run reasonable.
+
+## Self-learning company watchlist
+
+Headlines like "Advantage Announces Intention to Defease Convertible Debentures" contain no energy words. The collector now learns companies automatically:
+
+1. When a press release is clearly energy or mining news (it came from an energy-category feed, or matched a sector rule), every company written as **"Name (EXCHANGE: TICKER)"** is remembered, e.g. "Advantage Energy Ltd. (TSX: AAV)" becomes *Advantage Energy* · *TSX:AAV*, tagged with the release's sub-sector.
+2. If the headline starts with the company's first word plus a press-release verb ("Advantage Announces…"), that short name is learned too. It only ever matches at the start of a headline followed by such a verb, so "Competitive Advantage…" does not match.
+3. Later headlines that name a learned company, short name or ticker are kept and tagged, even from Google News searches with no summary.
+
+The list lives in `learned_companies.json` on the `data` branch, and you can view it at `https://<you>.github.io/<repo>/learned_companies.json`. The **Sources** panel shows how many companies are known, the most recently learned ones, and how many headlines were kept only because of learning. Companies not seen in energy releases for a year are forgotten (`learned_keep_days`). If the learner picks up a wrong name, add it to `learned_blocklist` in `config/settings.yaml`. `config/companies.yaml` stays as the hand-curated list and always takes priority.
+
 ## Tuning sectors, topics and companies
 
 - `config/taxonomy.yaml`: keyword rules for every sector, sub-sector, topic and sub-topic. A trailing `*` matches word endings (`refiner*`). Use `exclude:` to block false hits (e.g. `data mining`).
@@ -118,9 +142,10 @@ cp data/*.json site/ && python -m http.server -d site 8000   # open http://local
 .github/workflows/collect.yml   schedule, data storage, Pages deploy
 config/sources.yaml             feeds (add sources here)
 config/taxonomy.yaml            sector / topic keyword rules
-config/companies.yaml           company → sub-sector watchlist
+config/companies.yaml           hand-curated company → sub-sector watchlist
 config/settings.yaml            retention, limits, spam filters
 scripts/fetch.py                collector + tagger
+scripts/learning.py             self-learning company watchlist
 site/                           the website (index.html, app.js, style.css, icons)
 tests/                          offline test + sample feeds
 ```
