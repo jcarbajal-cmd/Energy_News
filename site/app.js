@@ -301,8 +301,8 @@
   });
   window.addEventListener("hashchange", () => { readHash(); render(true); });
   document.addEventListener("keydown", e => { if (e.key === "/" && document.activeElement.tagName !== "INPUT") { e.preventDefault(); $("#q").focus(); } });
-  // refresh every 10 minutes while the page is visible
-  setInterval(() => { if (document.visibilityState === "visible") load(false); }, 10 * 60e3);
+  // check for new headlines every 5 minutes while the page is visible
+  setInterval(() => { if (document.visibilityState === "visible") load(false); }, 5 * 60e3);
   setInterval(() => { if (DATA) renderStatus(); }, 60e3);
 
   readHash();
