@@ -14,10 +14,11 @@ sectors:
       - id: upstream
         name: Upstream / E&P
         keywords: [upstream, exploration and production, "e&p", oil producer, oilfield, oil field, shale, permian, bakken, eagle ford, marcellus, haynesville, utica, montney, delaware basin, midland basin, dj basin, anadarko basin, williston basin, uinta, gulf of mexico, gulf of america, north sea, guyana, vaca muerta, drilling program, rig count, offshore drilling, deepwater, crude oil, crude production, barrels per day, "boe/d", boepd, bopd, oil and gas, oil & gas, petroleum, opec, brent, wti, oil price*, oil sands, exploration well, appraisal well, upstream asset*, acreage, mineral and royalty, royalty interest*, new wells, horizontal wells, wells drilled, oil discovery, gas discovery, hydrocarbon discovery]
+        exclude: [moving upstream, move upstream, moves upstream, shift upstream, shifting upstream]
       - id: midstream
         name: Midstream & Pipelines
         keywords: [midstream, pipeline*, gathering and processing, gathering system, processing plant, fractionat*, ngl, natural gas liquids, storage terminal, crude terminal, export terminal, compressor station, transmission pipeline, mlp, master limited partnership]
-        exclude: [sales pipeline, drug pipeline, product pipeline, deal pipeline, talent pipeline, clinical pipeline, data pipeline, development pipeline of drugs]
+        exclude: [sales pipeline, drug pipeline, product pipeline, deal pipeline, talent pipeline, clinical pipeline, data pipeline, development pipeline of drugs, pipeline report*, pipeline asset*, pipeline candidate*, pipeline program*, therapeutic pipeline, therapy pipeline, therapies pipeline, immunotherapy pipeline, oncology pipeline, biotech pipeline, r&d pipeline, research pipeline, pipeline drug*]
       - id: refining
         name: Refining & Petrochemicals
         keywords: [refiner*, crack spread*, refining margin*, petrochemical*, cracker, ethylene, propylene, polyethylene, gasoline, diesel, jet fuel, distillate*, renewable diesel, sustainable aviation fuel, saf]
@@ -40,7 +41,7 @@ sectors:
       - id: utilities
         name: Utilities
         keywords: [utility, utilities, electric utility, gas utility, water utility, rate case, rate increase, rate base, ratepayer*, public service commission, public utility commission, puc, ferc, electric cooperative, distribution grid, power distribution, electric company, energy company, retail electricity]
-        exclude: [utility token, utility vehicle, sport utility, utility patent, utility software, utility player]
+        exclude: [utility token, utility vehicle, sport utility, utility patent, utility software, utility player, rate increase to its quarterly, dividend rate increase, percent rate increase to its]
       - id: ipp
         name: IPP & Power Generation
         keywords: [independent power producer, ipp, power producer, power generation, power plant*, power station*, generating capacity, generation capacity, megawatt*, gigawatt*, mw, gw, power purchase agreement, ppa, capacity auction, capacity market, pjm, ercot, caiso, miso, power prices, electricity prices, wholesale power, data center power, baseload]
@@ -59,7 +60,7 @@ sectors:
       - id: nuclear
         name: Nuclear
         keywords: [nuclear, reactor*, small modular reactor*, smr, smrs, advanced reactor*, fusion energy, fusion power, nrc, nuclear regulatory commission, nuclear fuel, enrichment, haleu]
-        exclude: [nuclear weapon*, nuclear warhead*, nuclear medicine, nuclear magnetic]
+        exclude: [nuclear weapon*, nuclear warhead*, nuclear medicine, nuclear magnetic, nuclear posture, nuclear buildup, nuclear build-up, nuclear arsenal, nuclear triad, nuclear doctrine, nuclear deterrent*, nuclear test*, nuclear threat*, nuclear-armed, nuclear armed, nuclear warhead, nuclear verdict*, nuclear option, nuclear family, denucleari*, nuclear submarine*, nuclear missile*, nuclear war, nuclear strike*, nuclear attack*]
       - id: storage
         name: Energy Storage & Grid
         keywords: [energy storage, battery storage, bess, battery energy storage, grid-scale, transmission line*, high-voltage, hvdc, interconnection, grid operator, power grid, grid upgrade*, substation*, power transformer*, grid modernization]
@@ -76,7 +77,7 @@ sectors:
       - id: precious
         name: Precious Metals
         keywords: [gold, silver, platinum, palladium, rhodium, pgm, pgms, precious metal*, gold mine*, gold miner*, gold project, ounces, oz au, "g/t au", "g/t gold", bullion, streaming and royalty, royalty company]
-        exclude: [gold standard, gold medal, silver lining, gold card, gold status, silver medal, silver lake, platinum equity, gold coast]
+        exclude: [gold standard, gold medal, silver lining, gold card, gold status, silver medal, silver lake, platinum equity, gold coast, gold certification, gold certified, gold-certified, gold rating, gold award*, gold level, gold sponsor*, gold partner*, gold winner, well gold, leed gold, ecovadis gold, gold stevie, gold tier, silver award*, silver certification, silver sponsor*, platinum award*, platinum certification, platinum sponsor*, platinum partner*, platinum level]
       - id: base_metals
         name: Base Metals
         keywords: [copper, nickel, zinc, lead-zinc, aluminum, aluminium, bauxite, alumina, tin, molybdenum, base metal*, smelter*, smelting, concentrate*]
@@ -93,7 +94,7 @@ sectors:
       - id: mining_general
         name: Mining (General)
         keywords: [mining, miner, miners, mine, mines, mineral resource*, mineral reserve*, drill results, drilling results, assay*, feasibility study, pre-feasibility, pfs, dfs, preliminary economic assessment, ni 43-101, jorc, exploration program, mining claims, mineral claims, mineral deposit, gold deposit, copper deposit, ore, tailings, open pit, open-pit, underground mine, mill]
-        exclude: [data mining, crypto mining, bitcoin mining, bitcoin miner*, cryptocurrency mining, gold mine of, text mining, process mining, mine of information, minecraft]
+        exclude: [data mining, crypto mining, bitcoin mining, bitcoin miner*, cryptocurrency mining, gold mine of, text mining, process mining, mine of information, minecraft, early feasibility study, first-in-human, clinical feasibility, data mine, datamine]
 
   - id: transition
     name: Energy Transition & Other

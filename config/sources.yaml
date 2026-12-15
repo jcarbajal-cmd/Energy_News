@@ -15,6 +15,10 @@
 #   interval_minutes  optional: fetch this source at most this often (e.g. 60 = hourly) to reduce load.
 #                 All Google News searches have one (15/30/60), so runs every 5 minutes don't overload Google.
 #   publisher_from_feed  optional (google_news): show the actual outlet of each result as its source
+#   energy_feed   optional: the wire's own energy/mining category. Its items still need a match, but
+#                 companies named in them are learned even when only the word "energy" matched.
+#   window        optional (google_news): how far back to search, e.g. 1d (default from settings.yaml). Shorter = fewer
+#                 results competing for Google's ~100-result cap per search.
 #
 # The app's "Sources" panel shows whether every feed worked on the last run.
 
@@ -25,7 +29,8 @@ sources:
     group: Press Release Wire
     type: rss
     url: https://www.prnewswire.com/rss/energy-latest-news/energy-latest-news-list.rss
-    require_match: false
+    require_match: true
+    energy_feed: true     # wire's energy category: still needs an energy match, but teaches the learner
     default_sector: transition/general
 
   - id: prn_heavy_industry
@@ -260,7 +265,8 @@ sources:
     link_selector: "a"
     date_from_text: true
     timezone: America/New_York
-    require_match: false
+    require_match: true
+    energy_feed: true     # wire's energy category: still needs an energy match, but teaches the learner
     default_sector: transition/general
 
   - id: accessnewswire_mining
@@ -273,7 +279,8 @@ sources:
     link_selector: "a"
     date_from_text: true
     timezone: America/New_York
-    require_match: false
+    require_match: true
+    energy_feed: true     # wire's energy category: still needs an energy match, but teaches the learner
     default_sector: mining/mining_general
 
   - id: accessnewswire_utilities
@@ -286,7 +293,8 @@ sources:
     link_selector: "a"
     date_from_text: true
     timezone: America/New_York
-    require_match: false
+    require_match: true
+    energy_feed: true     # wire's energy category: still needs an energy match, but teaches the learner
     default_sector: power/utilities
 
   # Backup in case ACCESS Newswire blocks GitHub's servers or changes its page layout.
@@ -321,6 +329,7 @@ sources:
     group: Press Release Wire
     type: google_news
     query: 'site:businesswire.com (acquire OR acquisition OR merger OR "to be acquired" OR divestiture OR "joint venture" OR offering OR "senior notes" OR "private placement" OR "credit facility")'
+    window: 1d
     require_match: true
     interval_minutes: 15
 
@@ -378,7 +387,8 @@ sources:
     group: Press Release Wire
     type: rss
     url: https://www.newswire.ca/rss/energy-latest-news/energy-latest-news-list.rss
-    require_match: false
+    require_match: true
+    energy_feed: true     # wire's energy category: still needs an energy match, but teaches the learner
     default_sector: transition/general
 
   - id: cnw_all
@@ -422,12 +432,41 @@ sources:
     query: 'site:businesswire.com (oil OR gas OR LNG OR pipeline OR refinery OR midstream OR drilling OR offshore)'
     require_match: true
     interval_minutes: 15
+    enabled: false    # too broad: Google News returns only ~100 results per search, so releases were missed
+
+  - id: bw_gas_lng
+    name: Business Wire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:businesswire.com ("natural gas" OR LNG OR "gas supply" OR "gas field" OR "gas sales" OR regasification)'
+    window: 1d
+    require_match: true
+    interval_minutes: 15
+
+  - id: bw_oil
+    name: Business Wire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:businesswire.com (oil OR crude OR upstream OR offshore OR "oil field" OR barrels)'
+    window: 1d
+    require_match: true
+    interval_minutes: 15
+
+  - id: bw_midstream_refining
+    name: Business Wire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:businesswire.com (pipeline OR midstream OR refinery OR refining OR drilling OR oilfield OR petrochemical)'
+    window: 1d
+    require_match: true
+    interval_minutes: 15
 
   - id: bw_power
     name: Business Wire
     group: Press Release Wire
     type: google_news
     query: 'site:businesswire.com (utility OR utilities OR solar OR wind OR nuclear OR hydro OR "power plant" OR "energy storage" OR renewable)'
+    window: 1d
     require_match: true
     interval_minutes: 15
 
@@ -436,6 +475,7 @@ sources:
     group: Press Release Wire
     type: google_news
     query: 'site:businesswire.com (mining OR gold OR silver OR copper OR lithium OR uranium OR "rare earth")'
+    window: 1d
     require_match: true
     interval_minutes: 15
 

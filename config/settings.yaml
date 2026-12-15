@@ -33,6 +33,16 @@ exclude_patterns:
   - "fact\\.mr"
   - "data bridge market"
   - "allied market research"
+  # clearly non-energy release types (biotech/pharma, legal "nuclear verdicts", etc.)
+  - "immunotherapy"
+  - "gene therapy"
+  - "clinical trial"
+  - "first-in-human"
+  - "fda approv"
+  - "pipeline report"
+  - "\\boncology\\b"
+  - "biopharma"
+  - "media advisory: (?:homelessness|housing)"
 
 # Self-learning company watchlist (data/learned_companies.json on the data branch).
 # Companies named as "Name (EXCHANGE: TICKER)" in energy press releases are remembered, and later
