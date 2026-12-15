@@ -421,6 +421,70 @@ sources:
     query: 'site:newswire.ca (acquire OR acquisition OR arrangement OR merger OR debentures OR notes OR "bought deal" OR "private placement" OR dividend OR results)'
     require_match: true
 
+  # ── Routine corporate filings: buy-backs, own-share transactions, dividends, notices ──
+  # Headlines like "Equinor ASA: Share buy-back" or "TotalEnergies SE: Transactions in Own Shares"
+  # have no energy words; they are kept only when they name a watchlist or learned company.
+  - id: wires_buybacks_gn
+    name: Press Release Wires
+    group: Press Release Wire
+    type: google_news
+    query: '(site:businesswire.com OR site:globenewswire.com OR site:prnewswire.com) ("buy-back" OR buyback OR "own shares" OR "share repurchase" OR "treasury shares")'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 30
+
+  - id: wires_corporate_gn
+    name: Press Release Wires
+    group: Press Release Wire
+    type: google_news
+    query: '(site:businesswire.com OR site:globenewswire.com OR site:prnewswire.com) (dividend OR "voting rights" OR "managers'' transactions" OR PDMR OR "notice of" OR "annual general meeting")'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  # ── Largest energy & mining companies by name (catches any release from them, whatever the headline) ──
+  - id: majors_1_gn
+    name: Press Release Wires
+    group: Press Release Wire
+    type: google_news
+    query: '(site:businesswire.com OR site:globenewswire.com OR site:prnewswire.com) ("ExxonMobil" OR "Chevron" OR "Shell plc" OR "BP p.l.c." OR "TotalEnergies" OR "Equinor" OR "Eni" OR "Repsol" OR "Petrobras" OR "ConocoPhillips" OR "Occidental" OR "EOG Resources" OR "Aker BP" OR "OMV" OR "Woodside")'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  - id: majors_2_gn
+    name: Press Release Wires
+    group: Press Release Wire
+    type: google_news
+    query: '(site:businesswire.com OR site:globenewswire.com OR site:prnewswire.com) ("Santos" OR "Canadian Natural" OR "Suncor" OR "Cenovus" OR "Enbridge" OR "TC Energy" OR "Kinder Morgan" OR "Williams Companies" OR "Energy Transfer" OR "Enterprise Products" OR "Cheniere" OR "SLB" OR "Halliburton" OR "Baker Hughes" OR "Valero")'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  - id: majors_3_gn
+    name: Press Release Wires
+    group: Press Release Wire
+    type: google_news
+    query: '(site:businesswire.com OR site:globenewswire.com OR site:prnewswire.com) ("Marathon Petroleum" OR "Phillips 66" OR "NextEra" OR "Duke Energy" OR "Southern Company" OR "Iberdrola" OR "Enel" OR "Engie" OR "RWE" OR "Orsted" OR "Vestas" OR "Siemens Energy" OR "GE Vernova" OR "Constellation Energy" OR "Vistra")'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  - id: majors_4_gn
+    name: Press Release Wires
+    group: Press Release Wire
+    type: google_news
+    query: '(site:businesswire.com OR site:globenewswire.com OR site:prnewswire.com) ("BHP" OR "Rio Tinto" OR "Glencore" OR "Anglo American" OR "Vale S.A." OR "Freeport-McMoRan" OR "Newmont" OR "Barrick" OR "Agnico Eagle" OR "Teck Resources" OR "Cameco" OR "Albemarle" OR "Fortescue" OR "South32" OR "Antofagasta")'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
   # Business Wire's own RSS links are per-account; Google News pinned to businesswire.com
   # gives the same releases. If you create official Business Wire feeds, add them as type: rss.
     enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below

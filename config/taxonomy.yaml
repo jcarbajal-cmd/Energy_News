@@ -164,7 +164,7 @@ topics:
         keywords: [final close, first close, closes fund, fund close, oversubscribed, hard cap, fundraise, fundraising, billion fund, million fund, continuation fund, capital commitments, closes its fund]
       - id: capital_return
         name: Dividends & Buybacks
-        keywords: [dividend*, quarterly distribution, cash distribution, distribution declared, declares distribution, share repurchase*, buyback*, buy-back, repurchase program, special dividend, variable dividend]
+        keywords: [dividend*, own shares, transactions in own shares, transaction in own shares, treasury shares, buy-back programme, buy-back program, share buy-back, quarterly distribution, cash distribution, distribution declared, declares distribution, share repurchase*, buyback*, buy-back, repurchase program, special dividend, variable dividend]
       - id: ratings
         name: Credit Ratings
         keywords: [credit rating, upgrade* to, downgrade* to, moody's, s&p global ratings, fitch, investment grade, rating outlook]
