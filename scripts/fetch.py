@@ -17,6 +17,7 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
@@ -239,16 +240,40 @@ def is_english(text: str) -> bool:
     return True
 
 # ───────────────────────── fetching ─────────────────────────
+_GN_LOCK = threading.Lock()
+_GN_LAST = [0.0]
+GN_GAP_SECONDS = 1.5          # pause between Google News requests (they rate-limit bursts)
+
+
 def http_get(url: str, timeout: int) -> bytes:
     if url.startswith("file://"):
         return Path(url[7:]).read_bytes()
-    r = requests.get(url, timeout=timeout, headers={
+    is_gn = "news.google.com" in url
+    for attempt in range(3):
+        if is_gn:   # one Google News request at a time, spaced out
+            with _GN_LOCK:
+                wait = _GN_LAST[0] + GN_GAP_SECONDS - time.time()
+                if wait > 0:
+                    time.sleep(wait)
+                _GN_LAST[0] = time.time()
+                r = _get(url, timeout)
+        else:
+            r = _get(url, timeout)
+        if r.status_code in (429, 503) and attempt < 2:
+            time.sleep(10 * (attempt + 1))      # back off, then retry
+            continue
+        r.raise_for_status()
+        return r.content
+    r.raise_for_status()
+    return r.content
+
+
+def _get(url: str, timeout: int):
+    return requests.get(url, timeout=timeout, headers={
         "User-Agent": UA,
         "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, text/html;q=0.9, */*;q=0.8",
         "Accept-Language": "en-US,en;q=0.9",
     })
-    r.raise_for_status()
-    return r.content
 
 
 def entry_date(e) -> dt.datetime | None:
@@ -404,7 +429,9 @@ LEARN_GROUPS = ("Press Release Wire", "Company IR")
 def due(src: dict, prev: dict, now: dt.datetime) -> bool:
     """Sources with interval_minutes are only fetched when that much time has passed."""
     every = src.get("interval_minutes")
-    last = prev.get("last_fetch") or prev.get("last_run")
+    # last_fetch = when it was really fetched (None = never). Status files from before this
+    # setting existed only have last_run.
+    last = prev["last_fetch"] if "last_fetch" in prev else prev.get("last_run")
     if not every or not last:
         return True
     try:
@@ -443,7 +470,12 @@ def main() -> int:
         except Exception:
             pass
 
-    to_fetch = [s for s in sources if due(s, old_status.get(s["id"], {}), now)]
+    # Sources on a slower schedule (interval_minutes) are spread across runs: at most
+    # max_slow_per_run of them per run, longest-waiting first, so they never all fire at once.
+    fast = [s for s in sources if not s.get("interval_minutes")]
+    slow_due = [s for s in sources if s.get("interval_minutes") and due(s, old_status.get(s["id"], {}), now)]
+    slow_due.sort(key=lambda s: old_status.get(s["id"], {}).get("last_fetch") or "")
+    to_fetch = fast + slow_due[: settings.get("max_slow_per_run", 8)]
     skipped = [s for s in sources if s not in to_fetch]
     with ThreadPoolExecutor(max_workers=settings.get("workers", 8)) as pool:
         results = list(pool.map(lambda s: fetch_source(s, settings), to_fetch))
@@ -479,7 +511,7 @@ def main() -> int:
         prev = old_status.get(src["id"], {})
         status.append(dict(prev, id=src["id"], name=src["name"], group=src.get("group", "Other"), type=src["type"],
                            kept=0, new=0, skipped=True, last_run=now_iso,
-                           last_fetch=prev.get("last_fetch") or prev.get("last_run")))
+                           last_fetch=prev["last_fetch"] if "last_fetch" in prev else prev.get("last_run")))
 
     def build():
         """Filter, tag and de-duplicate all candidates. Returns (items by id, per-source counts, learnable items)."""
