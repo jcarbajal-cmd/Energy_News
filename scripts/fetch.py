@@ -133,6 +133,16 @@ class Classifier:
             for sub in top.get("subtopics", []):
                 self.topics.append((top["id"], sub["id"], kw_regex(sub.get("keywords"))))
 
+    def named_companies(self, text: str) -> list:
+        """Sub-sectors from watchlist or learned companies named in the text (no keyword rules)."""
+        found = []
+        for sec, sub, rx in self.companies:
+            if rx and rx.search(text) and f"{sec}/{sub}" not in found:
+                found.append(f"{sec}/{sub}")
+        if not found and self.learned is not None:
+            found = self.learned.match(text, "")
+        return found
+
     def classify(self, title: str, summary: str):
         text = f"{title} . {summary}"
         sectors, subs = [], []
@@ -541,6 +551,16 @@ def main() -> int:
             src = src_by_id.get(c["source"], {})
             sectors, subs, topics, subtopics = clf.classify(c["title"], c.get("summary", ""))
             via_learned = clf.last_learned
+            broad_wire = (src.get("group") == "Press Release Wire" and src.get("require_match", True)
+                          and not src.get("energy_feed"))
+            if broad_wire and subs and c.get("summary"):
+                # From broad feeds, one generic word in the summary ("Gold Pickup Sale") is not enough:
+                # keyword rules must hit the headline; the summary may only add a named company or ticker.
+                t_secs, t_subs, _, _ = clf.classify(c["title"], "")
+                if not t_subs:
+                    named = clf.named_companies(c["title"] + " . " + c.get("summary", ""))
+                    subs = named
+                    sectors = sorted({x.split("/")[0] for x in named})
             via_rules = bool(subs) and not via_learned and subs != ["transition/general"]
             require = src.get("require_match", True) or not src
             # The bare word "energy" is too weak a signal from broad press-release feeds
