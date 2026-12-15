@@ -28,6 +28,8 @@ import yaml
 from bs4 import BeautifulSoup
 from dateutil import parser as dateparser
 
+from learning import Learned
+
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config"
 DATA = ROOT / "data"
@@ -109,7 +111,9 @@ def kw_regex(words, case_sensitive=False):
 
 
 class Classifier:
-    def __init__(self, taxonomy: dict, companies: dict | None = None):
+    def __init__(self, taxonomy: dict, companies: dict | None = None, learned=None):
+        self.learned = learned        # self-learning watchlist (scripts/learning.py), optional
+        self.last_learned = False
         self.subs = []    # (sector_id, sub_id, include_re, exclude_re)
         self.companies = []  # (sector_id, sub_id, case-sensitive name regex)
         for key, names in (companies or {}).items():
@@ -150,6 +154,14 @@ class Classifier:
                 subs.append(key)
                 if sec not in sectors:
                     sectors.append(sec)
+        self.last_learned = False
+        if not specific and self.learned is not None:
+            for key in self.learned.match(title, summary):
+                specific = True
+                self.last_learned = True
+                subs.append(key)
+                if key.split("/")[0] not in sectors:
+                    sectors.append(key.split("/")[0])
         if not specific:
             for sec, sub, inc, exc in self.subs:
                 if sub == "general" and inc:
@@ -386,20 +398,38 @@ def fetch_source(src: dict, settings: dict):
 
 
 # ───────────────────────── main ─────────────────────────
+LEARN_GROUPS = ("Press Release Wire", "Company IR")
+
+
+def due(src: dict, prev: dict, now: dt.datetime) -> bool:
+    """Sources with interval_minutes are only fetched when that much time has passed."""
+    every = src.get("interval_minutes")
+    last = prev.get("last_fetch") or prev.get("last_run")
+    if not every or not last:
+        return True
+    try:
+        return now - parse_iso(last) >= dt.timedelta(minutes=float(every) - 3)
+    except Exception:
+        return True
+
+
 def main() -> int:
     settings = load_yaml("settings.yaml")
     taxonomy = load_yaml("taxonomy.yaml")
     sources = [s for s in load_yaml("sources.yaml").get("sources", []) if s.get("enabled", True)]
     src_by_id = {s["id"]: s for s in sources}
     companies = load_yaml("companies.yaml") if (CONFIG / "companies.yaml").exists() else {}
-    clf = Classifier(taxonomy, companies)
     excl = re.compile("|".join(settings.get("exclude_patterns") or ["$^"]), re.I)
     now = utcnow()
+    now_iso = iso(now)
     cutoff = now - dt.timedelta(days=settings.get("retention_days", 30))
     summary_chars = settings.get("summary_chars", 240)
     english_only = settings.get("english_only", True)
+    learning_on = settings.get("self_learning", True)
 
     DATA.mkdir(exist_ok=True)
+    learned = Learned(DATA / "learned_companies.json", settings) if learning_on else None
+    clf = Classifier(taxonomy, companies, learned)
     old_items, old_status = [], {}
     hp, sp = DATA / "headlines.json", DATA / "sources_status.json"
     if hp.exists():
@@ -413,13 +443,13 @@ def main() -> int:
         except Exception:
             pass
 
+    to_fetch = [s for s in sources if due(s, old_status.get(s["id"], {}), now)]
+    skipped = [s for s in sources if s not in to_fetch]
     with ThreadPoolExecutor(max_workers=settings.get("workers", 8)) as pool:
-        results = list(pool.map(lambda s: fetch_source(s, settings), sources))
+        results = list(pool.map(lambda s: fetch_source(s, settings), to_fetch))
 
     # Build candidate list: existing items first (keep first_seen), then fresh ones.
-    candidates = []
-    for it in old_items:
-        candidates.append(dict(it, _fresh=False))
+    candidates = [dict(it, _fresh=False) for it in old_items]
     status = []
     for src, items, err, ms in results:
         for it in items:
@@ -435,73 +465,103 @@ def main() -> int:
                 "publisher": it["publisher"],
                 "group": src.get("group", "Other"),
                 "published": iso(pub),
-                "first_seen": iso(now),
+                "first_seen": now_iso,
                 "_fresh": True,
             })
         prev = old_status.get(src["id"], {})
         status.append({
             "id": src["id"], "name": src["name"], "group": src.get("group", "Other"), "type": src["type"],
             "ok": err is None, "error": err, "fetched": len(items), "kept": 0, "new": 0, "ms": ms,
-            "last_run": iso(now),
-            "last_success": iso(now) if err is None else prev.get("last_success"),
+            "last_run": now_iso, "last_fetch": now_iso,
+            "last_success": now_iso if err is None else prev.get("last_success"),
         })
-    st_by_id = {s["id"]: s for s in status}
+    for src in skipped:   # not due this run: carry the previous result forward
+        prev = old_status.get(src["id"], {})
+        status.append(dict(prev, id=src["id"], name=src["name"], group=src.get("group", "Other"), type=src["type"],
+                           kept=0, new=0, skipped=True, last_run=now_iso,
+                           last_fetch=prev.get("last_fetch") or prev.get("last_run")))
 
-    by_id, by_title = {}, {}
-    for c in candidates:
-        try:
-            pub = parse_iso(c["published"])
-        except Exception:
-            continue
-        if pub < cutoff or excl.search(c["title"]):
-            continue
-        if english_only and not is_english(c["title"] + " " + c.get("summary", "")):
-            continue
-        src = src_by_id.get(c["source"], {})
-        sectors, subs, topics, subtopics = clf.classify(c["title"], c.get("summary", ""))
-        if not subs:
-            ds = src.get("default_sector")
-            if ds:
-                subs, sectors = [ds], [ds.split("/")[0]]
-            elif src.get("require_match", True) or not src:
+    def build():
+        """Filter, tag and de-duplicate all candidates. Returns (items by id, per-source counts, learnable items)."""
+        counts = {s["id"]: [0, 0] for s in sources}   # kept, new
+        by_id, by_title, learnable = {}, {}, []
+        for c in candidates:
+            try:
+                pub = parse_iso(c["published"])
+            except Exception:
                 continue
+            if pub < cutoff or excl.search(c["title"]):
+                continue
+            if english_only and not is_english(c["title"] + " " + c.get("summary", "")):
+                continue
+            src = src_by_id.get(c["source"], {})
+            sectors, subs, topics, subtopics = clf.classify(c["title"], c.get("summary", ""))
+            via_learned = clf.last_learned
+            via_rules = bool(subs) and not via_learned and subs != ["transition/general"]
+            if not subs:
+                ds = src.get("default_sector")
+                if ds:
+                    subs, sectors = [ds], [ds.split("/")[0]]
+                elif src.get("require_match", True) or not src:
+                    continue
+                else:
+                    subs, sectors = ["transition/general"], ["transition"]
+            c.update(sectors=sectors, subsectors=subs, topics=topics, subtopics=subtopics,
+                     tickers=tickers(c["title"] + " " + c.get("summary", "")))
+            if via_learned:
+                c["learned"] = True
             else:
-                subs, sectors = ["transition/general"], ["transition"]
-        c.update(sectors=sectors, subsectors=subs, topics=topics, subtopics=subtopics,
-                 tickers=tickers(c["title"] + " " + c.get("summary", "")))
+                c.pop("learned", None)
+            # Learn from fresh press releases that are clearly energy/mining: matched a rule, or came
+            # from an energy-category feed (require_match: false).
+            if (c["_fresh"] and src.get("group") in LEARN_GROUPS
+                    and (via_rules or not src.get("require_match", True))):
+                learnable.append((c, subs[0]))
+            tk = title_key(c["title"])
+            existing = by_id.get(c["id"]) or by_title.get(tk)
+            if existing:
+                existing["first_seen"] = min(existing["first_seen"], c["first_seen"])
+                if (src.get("type") != "google_news"
+                        and src_by_id.get(existing["source"], {}).get("type") == "google_news"):
+                    keep = {k: existing[k] for k in ("first_seen",)}
+                    existing.update({k: v for k, v in c.items() if k != "first_seen"}, **keep)
+                if c["_fresh"] and c["source"] in counts:
+                    counts[c["source"]][0] += 1
+                continue
+            if c["_fresh"] and c["source"] in counts:
+                counts[c["source"]][0] += 1
+                counts[c["source"]][1] += 1
+            by_id[c["id"]] = c
+            by_title[tk] = c
+        return by_id, counts, learnable
 
-        tk = title_key(c["title"])
-        existing = by_id.get(c["id"]) or by_title.get(tk)
-        if existing:
-            # Same story: keep the earliest first_seen and prefer direct feeds over Google News.
-            existing["first_seen"] = min(existing["first_seen"], c["first_seen"])
-            if (src.get("type") != "google_news"
-                    and src_by_id.get(existing["source"], {}).get("type") == "google_news"):
-                keep = {k: existing[k] for k in ("first_seen",)}
-                existing.update({k: v for k, v in c.items() if k != "first_seen"}, **keep)
-            if c["_fresh"] and c["source"] in st_by_id:
-                st_by_id[c["source"]]["kept"] += 1
-            continue
-        if c["_fresh"]:
-            if c["source"] in st_by_id:
-                st_by_id[c["source"]]["kept"] += 1
-                st_by_id[c["source"]]["new"] += 1
-        by_id[c["id"]] = c
-        by_title[tk] = c
+    by_id, counts, learnable = build()
+    learned_new = 0
+    if learned is not None:
+        if not learned.data:   # first run with learning: learn from everything already stored too
+            for c in candidates:
+                if c.get("group") in LEARN_GROUPS and c.get("subsectors") and not c.get("learned"):
+                    learned.learn(c["title"], c.get("summary", ""), c["subsectors"][0], c["first_seen"])
+        for c, sub in learnable:
+            learned_new += learned.learn(c["title"], c.get("summary", ""), sub, now_iso)
+        learned.prune(now_iso, settings.get("learned_keep_days", 365))
+        if learned.changed:
+            learned.refresh()
+            by_id, counts, _ = build()   # second pass: headlines from newly learned companies are kept now
+        learned.save(now_iso)
+
+    for st in status:
+        if st["id"] in counts and not st.get("skipped"):
+            st["kept"], st["new"] = counts[st["id"]]
 
     items = sorted(by_id.values(), key=lambda x: x["published"], reverse=True)
     items = items[: settings.get("max_items", 25000)]
     for it in items:
         it.pop("_fresh", None)
 
-    sources_meta = []
-    seen = set()
-    for s in sources:
-        sources_meta.append({"id": s["id"], "name": s["name"], "group": s.get("group", "Other")})
-        seen.add(s["id"])
-
+    sources_meta = [{"id": s["id"], "name": s["name"], "group": s.get("group", "Other")} for s in sources]
     out = {
-        "generated_at": iso(now),
+        "generated_at": now_iso,
         "retention_days": settings.get("retention_days", 30),
         "taxonomy": {
             "sectors": [{"id": s["id"], "name": s["name"],
@@ -515,15 +575,23 @@ def main() -> int:
         "items": items,
     }
     hp.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    sp.write_text(json.dumps({"generated_at": iso(now), "sources": status}, ensure_ascii=False, indent=1),
-                  encoding="utf-8")
+    status_out = {"generated_at": now_iso, "sources": status}
+    if learned is not None:
+        status_out["learned"] = dict(learned.summary(), new_this_run=learned_new,
+                                     headlines_kept_by_learning=sum(1 for i in items if i.get("learned")))
+    sp.write_text(json.dumps(status_out, ensure_ascii=False, indent=1), encoding="utf-8")
 
-    ok = sum(1 for s in status if s["ok"])
-    new = sum(s["new"] for s in status)
-    print(f"{len(items)} headlines stored ({new} new) · {ok}/{len(status)} sources OK")
+    ok = sum(1 for s in status if s.get("ok"))
+    new = sum(s.get("new", 0) for s in status)
+    print(f"{len(items)} headlines stored ({new} new) · {ok}/{len(status)} sources OK · "
+          f"{len(to_fetch)} fetched, {len(skipped)} not due")
+    if learned is not None:
+        print(f"self-learning: {len(learned.data)} companies known ({learned_new} new this run), "
+              f"{status_out['learned']['headlines_kept_by_learning']} stored headlines kept thanks to learning")
     for s in status:
-        flag = "OK " if s["ok"] else "ERR"
-        print(f"  {flag} {s['id']:<22} fetched={s['fetched']:<4} kept={s['kept']:<4} new={s['new']:<4} {s['error'] or ''}")
+        flag = "-- " if s.get("skipped") else ("OK " if s.get("ok") else "ERR")
+        print(f"  {flag} {s['id']:<24} fetched={s.get('fetched', 0):<4} kept={s.get('kept', 0):<4} "
+              f"new={s.get('new', 0):<4} {s.get('error') or ''}")
     return 0
 
 
