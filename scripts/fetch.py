@@ -126,6 +126,15 @@ class Classifier:
             for sub in sec.get("subsectors", []):
                 self.subs.append((sec["id"], sub["id"], kw_regex(sub.get("keywords")),
                                   kw_regex(sub.get("exclude"))))
+        # "Weak" keywords (ambiguous words like "pipeline") only count when they are in the headline,
+        # the text also has an energy-context word, and no veto word (biopharma, software...) appears.
+        self.weak = {}    # "sector/sub" -> (weak_re, context_re, veto_re)
+        for sec in taxonomy.get("sectors", []):
+            for sub in sec.get("subsectors", []):
+                if sub.get("weak_keywords"):
+                    self.weak[f"{sec['id']}/{sub['id']}"] = (
+                        kw_regex(sub.get("weak_keywords")), kw_regex(sub.get("weak_context")),
+                        kw_regex(sub.get("weak_veto")))
         self.overrides = {}  # topic_id -> topics it removes when it matches
         for top in taxonomy.get("topics", []):
             if top.get("overrides"):
@@ -143,15 +152,26 @@ class Classifier:
             found = self.learned.match(text, "")
         return found
 
+    def _weak_hit(self, key: str, title: str, text: str) -> bool:
+        rules = self.weak.get(key)
+        if not rules:
+            return False
+        weak, ctx, veto = rules
+        if not weak or not weak.search(title):          # ambiguous word must be in the headline
+            return False
+        if veto and veto.search(text):                  # drug / software / sales context
+            return False
+        return bool(ctx is None or ctx.search(text))    # and the text must show energy context
+
     def classify(self, title: str, summary: str):
         text = f"{title} . {summary}"
         sectors, subs = [], []
         specific = False
         for sec, sub, inc, exc in self.subs:
-            if not inc:
+            if not inc and f"{sec}/{sub}" not in self.weak:
                 continue
             t = exc.sub(" ", text) if exc else text
-            if inc.search(t):
+            if (inc and inc.search(t)) or self._weak_hit(f"{sec}/{sub}", title, t):
                 if sub == "general":          # only use the catch-all if nothing else hit
                     continue
                 specific = True
