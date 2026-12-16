@@ -1161,6 +1161,81 @@ sources:
     default_sector: oil_gas/upstream
     enabled: false
 
+  # Major outlets: their own pages block scrapers and are paywalled, so these read Google News
+  # headlines pinned to each outlet (and section path where the outlet puts it in article URLs).
+  # Headline + link only. Nothing from behind the paywall is read.
+  - id: wsj_energy_oil
+    name: WSJ
+    group: News Outlet
+    type: google_news
+    query: 'site:wsj.com/business/energy-oil'
+    window: 2d
+    require_match: false
+    interval_minutes: 30
+  - id: wsj_commodities
+    name: WSJ
+    group: News Outlet
+    type: google_news
+    query: 'site:wsj.com/finance/commodities-futures (oil OR gas OR LNG OR crude OR pipeline OR midstream OR refinery OR drilling OR offshore OR power OR utility OR nuclear OR solar OR mining)'
+    window: 2d
+    require_match: true
+    interval_minutes: 30
+  - id: bbg_deals
+    name: Bloomberg
+    group: News Outlet
+    type: google_news
+    query: 'site:bloomberg.com (acquire OR acquisition OR merger OR "to be acquired" OR buyout OR divestiture OR "joint venture" OR "private equity" OR IPO OR financing OR "take private") (oil OR gas OR LNG OR crude OR pipeline OR midstream OR refinery OR drilling OR offshore OR power OR utility OR nuclear OR solar OR mining)'
+    window: 2d
+    require_match: true
+    interval_minutes: 30
+  - id: bbg_energy
+    name: Bloomberg
+    group: News Outlet
+    type: google_news
+    query: 'site:bloomberg.com (oil OR gas OR LNG OR crude OR pipeline OR midstream OR refinery OR drilling OR offshore OR power OR utility OR nuclear OR solar OR mining)'
+    window: 2d
+    require_match: true
+    interval_minutes: 30
+  - id: nyt_energy
+    name: New York Times
+    group: News Outlet
+    type: google_news
+    query: 'site:nytimes.com (oil OR gas OR LNG OR crude OR pipeline OR midstream OR refinery OR drilling OR offshore OR power OR utility OR nuclear OR solar OR mining)'
+    window: 2d
+    require_match: true
+    interval_minutes: 30
+  - id: nyt_dealbook
+    name: New York Times
+    group: News Outlet
+    type: google_news
+    query: 'site:nytimes.com (DealBook OR dealbook) (acquire OR acquisition OR merger OR "to be acquired" OR buyout OR divestiture OR "joint venture" OR "private equity" OR IPO OR financing OR "take private") (oil OR gas OR LNG OR crude OR pipeline OR midstream OR refinery OR drilling OR offshore OR power OR utility OR nuclear OR solar OR mining)'
+    window: 2d
+    require_match: true
+    interval_minutes: 30
+  - id: reuters_energy_section
+    name: Reuters
+    group: News Outlet
+    type: google_news
+    query: 'site:reuters.com/business/energy'
+    window: 2d
+    require_match: false
+    interval_minutes: 30
+  - id: themiddlemarket_energy
+    name: The Middle Market
+    group: News Outlet
+    type: google_news
+    query: 'site:themiddlemarket.com (oil OR gas OR LNG OR crude OR pipeline OR midstream OR refinery OR drilling OR offshore OR power OR utility OR nuclear OR solar OR mining)'
+    window: 2d
+    require_match: true
+    interval_minutes: 30
+  - id: energynow_mna
+    name: Energy Now
+    group: News Outlet
+    type: rss
+    url: https://energynow.com/category/topics-and-technology/mergers-and-acquisitions/feed/
+    require_match: false
+    interval_minutes: 30
+
   # Plain web page with no feed: point CSS selectors at the list of releases.
   - id: example_company_html
     name: Example Energy Co.
