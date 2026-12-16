@@ -32,7 +32,7 @@ sectors:
         keywords: [downstream business, downstream segment, downstream operations, downstream assets, downstream oil, downstream fuels, downstream unit, downstream division, downstream margins, downstream sector, downstream earnings, fuel retail*, fuel station*, gas station*, service station*, convenience store*, fuel distribut*, lubricant*, fuel marketing, wholesale fuel, propane distribut*, heating oil]
       - id: ofs
         name: Oilfield Services & Equipment
-        keywords: [oilfield services, oil field services, oilfield equipment, drilling contractor, offshore driller, drillship*, jackup*, jack-up*, semisubmersible, frac, fracking, hydraulic fracturing, pressure pumping, well services, completion services, subsea, fleet status report, wireline, coiled tubing, proppant, oil country tubular, octg, seismic]
+        keywords: [oilfield services, oil field services, oilfield equipment, drilling contractor, offshore driller, drillship*, jackup*, jack-up*, semisubmersible, frac, fracking, hydraulic fracturing, pressure pumping, well services, completion services, subsea, fleet status report, wireline, coiled tubing, proppant, oil country tubular, octg, seismic, offshore support vessel*, platform supply vessel*, anchor handling, offshore vessel owner*]
       - id: natgas_lng
         name: Natural Gas & LNG
         keywords: [natural gas, lng, liquefied natural gas, liquefaction, regasification, fsru, henry hub, ttf, gas field, gas production, gas supply, gas export*, "bcf/d", mtpa, floating lng, flng]
