@@ -75,6 +75,37 @@ jobs:
           sed -i "s/style.css\"/style.css?v=${GITHUB_SHA::8}\"/; s/app.js\"/app.js?v=${GITHUB_SHA::8}\"/" _site/index.html
           touch _site/.nojekyll
 
+      - name: Build recent-headlines files for Claude
+        run: |
+          python - <<'EOF'
+          import json, datetime as dt
+          utc = dt.timezone.utc
+          d = json.load(open("_site/headlines.json"))
+          cut = dt.datetime.now(utc) - dt.timedelta(hours=72)
+          def ts(s):
+              try:
+                  t = dt.datetime.fromisoformat(str(s).replace("Z", "+00:00"))
+                  return t if t.tzinfo else t.replace(tzinfo=utc)
+              except Exception:
+                  return None
+          keep = ("title", "url", "summary", "publisher", "published", "sectors", "topics", "tickers")
+          items = []
+          for i in d.get("items", []):
+              t = ts(i.get("published"))
+              if t and t >= cut:
+                  items.append({k: i.get(k) for k in keep})
+          items.sort(key=lambda x: str(x["published"]), reverse=True)
+          files = []
+          for n in range(0, len(items), 80):
+              name = f"recent_{n // 80 + 1}.json"
+              json.dump(items[n:n + 80], open("_site/" + name, "w"), separators=(",", ":"))
+              files.append(name)
+          json.dump({"generated_at": d.get("generated_at"), "hours": 72,
+                     "count": len(items), "files": files},
+                    open("_site/recent_index.json", "w"))
+          print(f"Wrote {len(items)} recent headlines into {len(files)} file(s)")
+          EOF
+          
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
